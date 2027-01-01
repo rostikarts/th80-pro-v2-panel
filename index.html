@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TH80 Панель</title>
+<!-- Протокол: th80-studio (Clouddios, MIT), звірено з th80-bar (MIT), th80screen-control і кодом прошивки V0100. -->
+<style>
+:root{--bg:#eceae4;--card:#faf9f6;--ink:#22252a;--mut:#656a72;--line:#d5d2c9;--acc:#b23c17;--accink:#fff;--two:#3f6f8f;--ok:#2c7a4b;--warnbg:#fbe9dd;--warnink:#7a2c10;--screen:#0b0d10}
+@media(prefers-color-scheme:dark){:root{--bg:#17191c;--card:#212429;--ink:#eceae4;--mut:#a0a5ad;--line:#3a3e46;--acc:#ef7a4d;--accink:#1b1008;--two:#7fb2d3;--ok:#6cc48e;--warnbg:#3a241a;--warnink:#ffc9b0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{min-height:100vh;max-width:1060px;margin:0 auto;padding:12px 16px;display:grid;gap:10px;align-content:center;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"head head" "pics clock" "pics light"}
+header{grid-area:head;display:flex;align-items:center;gap:8px}
+header>div{flex:1;min-width:0}
+h1{font-size:18px;margin:0;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#pics{grid-area:pics;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+#pics h2{margin:0}
+#clock{grid-area:clock}
+#light{grid-area:light}
+button,select{font:inherit;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+select{font-weight:400;background:var(--card);padding:5px 8px;min-width:0}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{display:grid;gap:8px;justify-items:center;border:1px dashed transparent;border-radius:12px;padding:4px}
+.slot.over{border-color:var(--acc)}
+.bezel{background:var(--screen);border-radius:12px;padding:9px;width:258px;max-width:100%}
+canvas{display:block;width:100%;aspect-ratio:240/135;border-radius:4px}
+.bezel{cursor:pointer}
+.info{min-height:38px;text-align:center;font-size:13px;color:var(--mut)}
+.info.good{color:var(--ok)}.info.cut{color:var(--acc);font-weight:600}
+.meter{height:10px;border-radius:5px;background:var(--line);display:flex;overflow:hidden;margin-top:4px}
+.meter i{display:block;width:0}
+#m1{background:var(--acc)}#m2{background:var(--two)}
+.warn{background:var(--warnbg);color:var(--warnink);border-radius:8px;padding:8px 10px;font-size:13px}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+label.chk input{margin:2px 0 0}
+.time{font-size:30px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.presets button{padding:6px 4px;font-size:12.5px;display:grid;gap:5px;justify-items:center;white-space:normal;line-height:1.15;align-content:start}
+.presets b{width:100%;height:8px;border-radius:4px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:78px 1fr 18px;gap:7px 10px;align-items:center;margin-bottom:10px}
+.grid output{text-align:right;font-variant-numeric:tabular-nums}
+.grid input[type=range]{width:100%;margin:0;accent-color:var(--acc)}
+.grid .wide{grid-column:2/4}
+input[type=color]{width:46px;height:26px;padding:1px;border:1px solid var(--line);border-radius:6px;background:none}
+progress{width:100%;height:8px;accent-color:var(--acc);display:block}
+#msg{font-size:13px;min-height:18px;color:var(--mut)}
+#msg.err{color:var(--acc);font-weight:600}#msg.ok{color:var(--ok);font-weight:600}
+dialog{width:min(720px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:16px}
+.steps{margin:0 0 10px;padding-left:20px;display:grid;gap:14px}
+.steps li>*{margin-top:6px}.steps li>label:first-child,.steps li>span:first-child{display:block;margin-top:0;font-weight:600}.steps label.chk{font-weight:400!important;display:flex!important}
+#gc{font:600 16px/1 inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+#gm{min-height:20px;font-weight:600;font-size:13px}#gm.good{color:var(--ok)}#gm.bad{color:var(--acc)}
+dialog::backdrop{background:#0008}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--bg);border-radius:8px;padding:10px;margin:10px 0 0;max-height:50vh;overflow:auto}
+[hidden]{display:none!important}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "pics" "clock" "light"}}
+@media(max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}header{flex-wrap:wrap}header>div{flex-basis:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1 data-en="TH80 Panel">TH80 Панель</h1><div class="mut" id="iDev" data-en="Plug the keyboard in with its cable, mode switch in the middle">Підключи клавіатуру кабелем, перемикач посередині</div><div id="msg" role="status" aria-live="polite"></div></div>
+  <button id="lang" aria-label="Language"></button>
+  <button id="diag" data-en="Diagnostics">Діагностика</button>
+  <button class="pri" id="connect" data-en="Connect">Підключити</button>
+</header>
+
+<section id="pics">
+  <div class="row" style="justify-content:space-between"><h2 data-en="Pictures and GIFs">Картинки та GIF</h2>
+    <select id="fit" aria-label="Як вписати зображення" data-en-label="How to fit the picture"><option value="cover" data-en="Fill the screen">Заповнити екран</option><option value="contain" data-en="Fit whole picture">Вписати повністю</option></select></div>
+  <div class="slots">
+    <div class="slot" id="s0"><div class="bezel"><canvas id="c0" width="240" height="135" role="img" aria-label="Перегляд картинки 1" data-en-label="Preview of picture 1"></canvas></div>
+      <div class="row"><button class="file" id="b0" data-en="Choose file 1">Вибрати файл 1</button><input type="file" id="f0" accept="image/*" tabindex="-1" aria-hidden="true"><button id="x0" aria-label="Прибрати картинку 1" data-en-label="Remove picture 1" hidden>✕</button></div><div class="info" id="i0"></div></div>
+    <div class="slot" id="s1"><div class="bezel"><canvas id="c1" width="240" height="135" role="img" aria-label="Перегляд картинки 2" data-en-label="Preview of picture 2"></canvas></div>
+      <div class="row"><button class="file" id="b1" data-en="Choose file 2">Вибрати файл 2</button><input type="file" id="f1" accept="image/*" tabindex="-1" aria-hidden="true"><button id="x1" aria-label="Прибрати картинку 2" data-en-label="Remove picture 2" hidden>✕</button></div><div class="info" id="i1"></div></div>
+  </div>
+  <div><div class="row" style="justify-content:space-between"><span id="total">Кадрів: 0 зі 116</span><span class="mut" id="pace"></span></div><div class="meter" aria-hidden="true"><i id="m1"></i><i id="m2"></i></div></div>
+  <div class="warn" data-en="Writing erases both stored pictures for good. Tested on a single keyboard with firmware V0100. On other versions the clock digits may disappear too, and there is no known way to restore them.">Запис назавжди стирає обидві картинки. Перевірено на одній клавіатурі з прошивкою V0100. На інших версіях можуть зникнути й цифри годинника, повернути їх нічим.</div>
+  <button class="pri" id="upload" disabled data-en="Write to keyboard…">Записати на клавіатуру…</button>
+  <div class="mut" id="need"></div>
+  <progress id="prog" max="1" value="0" aria-label="Хід запису" data-en-label="Write progress" hidden></progress>
+</section>
+
+<section id="clock"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="time" id="now"></div><button class="pri w" id="sync" data-en="Sync time">Синхронізувати час</button></div>
+  <div class="row"><span class="mut" data-en="Show:">На екрані:</span><button class="w" id="v0" data-en="Clock">Годинник</button><button class="w" id="v1" data-en="Picture 1">Показати 1</button><button class="w" id="v2" data-en="Picture 2">Показати 2</button></div>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" id="auto"><span data-en="Sync the time on every connect">Синхронізувати час при кожному підключенні</span></label>
+</section>
+
+<section id="light"><h2 data-en="Lighting">Підсвітка</h2>
+  <div class="presets" id="presets"></div>
+  <div class="grid">
+    <label for="ef" data-en="Effect">Ефект</label><select id="ef" class="wide"></select>
+    <label for="br" data-en="Brightness">Яскравість</label><input type="range" id="br" min="0" max="9"><output id="brO"></output>
+    <label for="sp" data-en="Speed">Швидкість</label><input type="range" id="sp" min="0" max="4"><output id="spO"></output>
+    <label for="co" data-en="Colour">Колір</label><div class="row wide"><input type="color" id="co"><label class="row" style="gap:5px"><input type="checkbox" id="rb"><span data-en="Rainbow">Веселка</span></label></div>
+  </div>
+  <div class="row"><button class="w pri" id="apply" data-en="Apply">Застосувати</button><button class="w" id="undo" data-en="Undo">Повернути, як було</button></div>
+</section>
+</main>
+
+<dialog id="guard" aria-labelledby="gT" style="width:min(560px,92vw)"><h2 id="gT" data-en="Three checks before writing">Три перевірки перед записом</h2>
+  <ol class="steps">
+    <li><label for="gv" data-en="USB version of this keyboard">Версія USB у цієї клавіатури</label>
+      <select id="gv"><option value="" data-en="I have not checked">Ще не дивився</option><option value="1.00">1.00</option><option value="other" data-en="Something else">Інша</option></select>
+      <div class="mut" data-en="Mac: System Information, USB, the keyboard, Version. Windows: Device Manager, Hardware Ids, REV_0100 means 1.00.">Mac: «Системна інформація», USB, клавіатура, «Версія». Windows: «Диспетчер пристроїв», ІД обладнання, REV_0100 означає 1.00.</div></li>
+    <li><span data-en="Are the clock digits alive?">Чи живі цифри годинника?</span>
+      <div class="row"><button id="gt" data-en="Show a test time">Показати перевірочний час</button><input id="gc" inputmode="numeric" maxlength="5" size="6" autocomplete="off" placeholder="00:00" aria-label="Час на екрані клавіатури" data-en-label="Time shown on the keyboard"></div>
+      <div class="mut" data-en="The keyboard will show a made-up time. Type the hours and minutes you see on it. The real time comes back by itself.">Клавіатура покаже вигаданий час. Введи години й хвилини, які бачиш на ній. Справжній час повернеться сам.</div></li>
+    <li><label class="chk"><input type="checkbox" id="ga"><span data-en="I have my own copies. Both pictures in the keyboard will be erased for good, and the clock digits are at my own risk.">Вихідні файли в мене є. Обидві картинки в клавіатурі зітруться назавжди, а за цифри годинника ризикую сам.</span></label></li>
+  </ol>
+  <div id="gm" role="status" aria-live="polite"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="gno" data-en="Cancel">Скасувати</button><button class="pri" id="gok" data-en="Erase and write">Стерти й записати</button></div></dialog>
+
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT" data-en="Diagnostics">Діагностика</h2>
+  <p class="mut" style="margin:0 0 10px" data-en="If something does not work, copy this report into a GitHub issue. It never contains anything you typed. This is an independent project, not affiliated with EPOMAKER.">Якщо щось не працює, скопіюй звіт і додай його до звернення на GitHub. Набраного тексту в ньому немає. Це незалежний проєкт, не повʼязаний з EPOMAKER.</p>
+  <div class="row"><button id="any" data-en="Choose from all devices">Вибрати з усіх пристроїв</button><button id="copy" data-en="Copy report">Скопіювати звіт</button><button id="close" data-en="Close">Закрити</button></div>
+  <pre id="rep" data-en="No data yet">Ще немає даних</pre></dialog>
+
+<script>
+'use strict';
+// MAXF: у V0100 рівно 116 місць по 64 КБ на обидві картинки разом
+const VID = 0x320F, PID = 0x5055, W = 240, H = 135, FRAME = 65536, CHUNK = 56, MAXF = 116, MINMS = 60;
+const $ = i => document.getElementById(i);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+const hash = location.hash.slice(1);
+const lang = ['uk', 'en'].includes(hash) ? hash : store.get('th80-lang') || (/^uk/i.test(navigator.language) ? 'uk' : 'en');
+const L = (uk, en) => lang === 'uk' ? uk : en;
+document.documentElement.lang = lang;
+if (lang === 'en') {
+  document.title = 'TH80 Panel';
+  document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
+  document.querySelectorAll('[data-en-label]').forEach(e => e.setAttribute('aria-label', e.dataset.enLabel));
+}
+$('lang').textContent = L('English', 'Українська');
+$('lang').onclick = () => {
+  if (busy) return;
+  const next = L('en', 'uk');
+  store.set('th80-lang', next); location.hash = next; location.reload();
+};
+let dev = null, cfg = null, busy = false, pending = null, lightBefore = null, lastDraw = 0, log = [], seen = [];
+const slots = [null, null];      // {name, file, src:[ImageData], ends:[мс], total}
+let job2 = null;                 // {frames:[[ImageData],[ImageData]], ms}
+const ctxs = [0, 1].map(i => $('c' + i).getContext('2d'));
+const hx = (n, l = 2) => n.toString(16).padStart(l, '0');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- протокол ----------
+// Пакет 64 байти: [0]=4 (report ID), [1..2]=сума байтів 3..63, [3]=команда, [4]=довжина, [5..7]=позиція, [8..]=дані
+function packet(cmd, data = [], pos = 0, len = data.length) {
+  if (data.length > CHUNK || pos < 0 || pos > 0xFFFFFF) throw Error(L('Некоректний пакет.', 'Invalid packet.'));
+  const p = new Uint8Array(64);
+  p[0] = 4; p[3] = cmd; p[4] = len;
+  p[5] = pos & 255; p[6] = pos >> 8 & 255; p[7] = pos >> 16 & 255;
+  p.set(data, 8);
+  let s = 0;
+  for (let i = 3; i < 64; i++) s += p[i];
+  p[1] = s & 255; p[2] = s >> 8 & 255;
+  return p;
+}
+function onReport(e) {
+  if (!pending || e.reportId !== 4) return;
+  const r = new Uint8Array(e.data.byteLength + 1);
+  r[0] = 4;
+  r.set(new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength), 1);
+  const q = pending.req;
+  if (r.length >= 8 && r[1] === q[1] && r[2] === q[2] && r[3] === q[3]) pending.ok(r);
+}
+async function transact(req, ms) {
+  if (!dev || !dev.opened) throw Error(L('Клавіатуру відключено.', 'Keyboard disconnected.'));
+  let timer;
+  const reply = new Promise((ok, no) => {
+    pending = {req, ok, no};
+    timer = setTimeout(() => no(Error(L(`Клавіатура не відповіла на команду 0x${hx(req[3])}. Зупинився, нічого не повторюю.`, `No reply to command 0x${hx(req[3])}. Stopped, nothing will be retried.`))), ms);
+  });
+  reply.catch(() => {});
+  try { await dev.sendReport(4, req.slice(1)); return await reply; }
+  finally { clearTimeout(timer); pending = null; }
+}
+async function ex(cmd, data, pos) {
+  if (cmd === 2) await sleep(100);
+  const r = await transact(packet(cmd, data, pos), cmd === 0x23 ? 240000 : 3000);
+  if (r[7] === 0xFE || r[7] === 0xFF) throw Error(L(`Клавіатура відхилила команду 0x${hx(cmd)}. Зупинився.`, `The keyboard rejected command 0x${hx(cmd)}. Stopped.`));
+}
+async function readCfg() {
+  const out = new Uint8Array(48);
+  for (let i = 0; i < 48; i += 4) out.set((await transact(packet(5, [], i, 4), 3000)).slice(4, 8), i);
+  return out;
+}
+async function writeCfg(c) { await ex(1); await ex(6, c); await ex(2); }
+const bcd = v => (v / 10 | 0) << 4 | v % 10;
+function setClock(c, d) {
+  c[33] = 0;
+  c.set([bcd(d.getSeconds()), bcd(d.getMinutes()), bcd(d.getHours()), d.getDay(),
+         bcd(d.getDate()), bcd(d.getMonth() + 1), bcd(d.getFullYear() - 2000)], 35);
+}
+function encode(px) {
+  const o = new Uint8Array(FRAME);
+  for (let i = 0; i < W * H; i++) {
+    const v = (px[i * 4] >> 3) << 11 | (px[i * 4 + 1] >> 2) << 5 | px[i * 4 + 2] >> 3;
+    o[i * 2] = v >> 8; o[i * 2 + 1] = v & 255;
+  }
+  return o;
+}
+
+// ---------- інтерфейс ----------
+function say(text, kind = '') {
+  $('msg').textContent = text; $('msg').className = kind;
+  if (text) log.push(new Date().toLocaleTimeString(L('uk', 'en-GB')) + ' ' + text);
+  report();
+}
+function ui() {
+  const on = !!(dev && cfg && !busy), noHid = !navigator.hid;
+  document.querySelectorAll('.w').forEach(b => b.disabled = !on);
+  if (on) { $('v1').disabled = !cfg[34]; $('v2').disabled = !cfg[46]; $('undo').disabled = !lightBefore; }
+  $('upload').disabled = !(on && job2);
+  $('connect').disabled = $('any').disabled = busy || noHid;
+  for (const i of ['b0', 'b1', 'x0', 'x1', 'fit']) $(i).disabled = busy;
+  const need = [!(dev && cfg) && L('підключи клавіатуру', 'connect the keyboard'), !job2 && L('вибери картинку', 'choose a picture')].filter(Boolean);
+  $('need').textContent = busy || !need.length ? '' : L('Щоб записати: ', 'Before writing: ') + need.join(', ') + '.';
+  $('connect').textContent = dev ? L('Перечитати', 'Read again') : L('Підключити', 'Connect');
+  guardUi();
+}
+function outs() { for (const i of ['br', 'sp']) $(i + 'O').textContent = $(i).value; }
+function show() {
+  if (!cfg) { $('iDev').textContent = L('Підключи клавіатуру кабелем, перемикач посередині', 'Plug the keyboard in with its cable, mode switch in the middle'); return ui(); }
+  const mode = L(['годинник', 'картинка 1', 'картинка 2'], ['clock', 'picture 1', 'picture 2'])[cfg[33]] || L(`режим ${cfg[33]}`, `mode ${cfg[33]}`);
+  $('iDev').textContent = L(`${dev.productName}, на екрані ${mode}, у памʼяті кадрів: ${cfg[34]} + ${cfg[46]}`, `${dev.productName}, showing ${mode}, frames stored: ${cfg[34]} + ${cfg[46]}`);
+  setLight({ef: cfg[1], br: cfg[2], sp: cfg[3], rb: cfg[5] === 255, co: '#' + hx(cfg[6]) + hx(cfg[7]) + hx(cfg[8])});
+  report(); ui();
+}
+function desc(d) {
+  return `${d.productName || '?'} ${hx(d.vendorId, 4)}:${hx(d.productId, 4)}\n` + d.collections.map(c =>
+    `  usage ${hx(c.usagePage, 4)}/${hx(c.usage)} in:[${c.inputReports.map(r => r.reportId)}] out:[${c.outputReports.map(r => r.reportId)}] feat:[${c.featureReports.map(r => r.reportId)}]`).join('\n');
+}
+function report() {
+  const first = store.get('th80-first');
+  $('rep').textContent = [L('Сторінка: публічна версія 2', 'Page: public version 2'), navigator.userAgent, ...seen.map(desc), cfg && L('Налаштування: ', 'Settings: ') + [...cfg].map(b => hx(b)).join(' '),
+    first && L('Перший знімок: ', 'First snapshot: ') + first, ...log.slice(-30)].filter(Boolean).join('\n');
+}
+async function job(text, fn) {
+  if (busy) return;
+  busy = true; ui(); say(text);
+  try { await fn(); } catch (e) { say(e.message || String(e), 'err'); } finally { busy = false; ui(); }
+}
+
+// ---------- підключення ----------
+// Ті самі USB-коди має ZUOYA GMK87, тому звіряємо і назву.
+const isScreen = d => d.vendorId === VID && d.productId === PID && /TH80 Pro V2/i.test(d.productName) && d.collections.some(c => c.usagePage === 0xFF1C && c.usage === 0x92);
+async function use(list) {
+  seen = list; report();
+  if (list.filter(isScreen).length > 1) return say(L('Підключено дві такі клавіатури. Залиш одну.', 'Two of these keyboards are connected. Leave only one.'), 'err');
+  const d = list.find(isScreen);
+  if (!d) {
+    if (!list.length) return say(L('Нічого не вибрано.', 'Nothing selected.'));
+    return say(L('Це не TH80 Pro V2 на кабелі (потрібен 320f:5055). Нічого не записую.', 'This is not a wired TH80 Pro V2 (320f:5055 expected). Nothing was written.'), 'err');
+  }
+  if (!d.opened) await d.open();
+  if (dev !== d) { d.addEventListener('inputreport', onReport); dev = d; }
+  cfg = await readCfg();
+  lightBefore = cfg.slice(1, 10);
+  if (!store.get('th80-first')) store.set('th80-first', [...cfg].map(b => hx(b)).join(' '));
+  show(); say(L('Підключено.', 'Connected.'), 'ok');
+  if ($('auto').checked || fake) await sync();
+  if (store.get('th80-torn') === '1') say(L('Минулий запис перервався, картинки неповні. Запиши їх ще раз.', 'The last write was interrupted, so the pictures are incomplete. Write them again.'), 'err');
+}
+// Читає поточний стан, міняє лише потрібні байти, записує і звіряє.
+async function change(fn, check) {
+  const c = await readCfg();
+  fn(c); await writeCfg(c);
+  cfg = await readCfg(); show();
+  if (!check.every(i => cfg[i] === c[i])) throw Error(L('Записав, але клавіатура повернула інші значення. Скопіюй звіт із «Діагностики».', 'Written, but the keyboard returned different values. Copy the report from Diagnostics.'));
+}
+async function sync() {
+  await change(c => setClock(c, new Date(Date.now() + 150)), [33]);
+  setFake(false);
+  say(L('Час синхронізовано.', 'Time synced.'), 'ok');
+}
+const view = m => job(L('Перемикаю екран…', 'Switching the screen…'), async () => { await change(c => { c[33] = m; }, [33]); say(L(`На екрані картинка ${m}.`, `Showing picture ${m}.`), 'ok'); });
+$('connect').onclick = () => job(dev ? L('Читаю…', 'Reading…') : L('Вибери клавіатуру у вікні Chrome…', 'Pick the keyboard in the browser window…'), async () => {
+  if (dev) { cfg = await readCfg(); show(); return say(L('Перечитано.', 'Read again.'), 'ok'); }
+  await use(await navigator.hid.requestDevice({filters: [{vendorId: VID}]}));
+});
+$('any').onclick = () => { $('dlg').close(); job(L('Вибери клавіатуру у вікні Chrome…', 'Pick the keyboard in the browser window…'), async () => use(await navigator.hid.requestDevice({filters: []}))); };
+$('diag').onclick = () => $('dlg').showModal();
+$('close').onclick = () => $('dlg').close();
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('rep').textContent); $('copy').textContent = L('Скопійовано', 'Copied'); }
+  catch { getSelection().selectAllChildren($('rep')); $('copy').textContent = L('Виділено, натисни ⌘C', 'Selected, press ⌘C'); }
+  setTimeout(() => { $('copy').textContent = L('Скопіювати звіт', 'Copy report'); }, 2500);
+};
+$('sync').onclick = $('v0').onclick = () => job(L('Записую час…', 'Writing the time…'), sync); // годинник завжди вмикаємо вже з точним часом
+$('v1').onclick = () => view(1);
+$('v2').onclick = () => view(2);
+$('auto').checked = store.get('th80-auto') === '1';
+$('auto').onchange = () => store.set('th80-auto', $('auto').checked ? '1' : '0');
+
+// ---------- підсвітка ----------
+// Назви ефектів узято зі спорідненої GMK87, на TH80 окремі можуть виглядати інакше.
+const EFFECTS = L(['Вимкнено', 'Хвиля', 'Кольорова хмара', 'Вихор', 'Зміна кольорів', 'Дихання', 'Постійне світло', 'Слід від натискань', 'Кола від натискань',
+  'Лазер', 'Зоряне небо', 'Розквіт', 'Перебіг', 'Смуга', 'Метеор', 'Дощ', 'Сканер', 'Кольорові натискання', 'Від центру'],
+  ['Off', 'Wave', 'Colour cloud', 'Vortex', 'Colour cycle', 'Breathing', 'Solid', 'Key trail', 'Key ripples', 'Laser', 'Starry sky', 'Bloom', 'Traverse',
+   'Bar', 'Meteor', 'Rain', 'Scanner', 'Coloured presses', 'From centre']);
+// sp у повзунку: 0 повільно, 4 швидко. У клавіатурі навпаки: 0 найшвидше.
+const PRESETS = [
+  {n: L('Робота', 'Work'), ef: 6, br: 5, sp: 2, co: '#ffe6c8'}, {n: L('Ніч', 'Night'), ef: 6, br: 1, sp: 2, co: '#ff5a14'},
+  {n: L('Фокус', 'Focus'), ef: 5, br: 4, sp: 1, co: '#0078ff'}, {n: L('Неон', 'Neon'), ef: 10, br: 7, sp: 2, co: '#ff00f8'},
+  {n: L('Веселка', 'Rainbow'), ef: 1, br: 7, sp: 2, co: '#ff0000', rb: true}, {n: L('Дощ', 'Rain'), ef: 15, br: 6, sp: 3, co: '#00c8ff'},
+  {n: L('Слід', 'Trail'), ef: 7, br: 9, sp: 2, co: '#ff3c00'}, {n: L('Вимкнути', 'Off'), ef: 0, br: 0, sp: 2, co: '#000000'}];
+EFFECTS.forEach((n, i) => $('ef').add(new Option(`${i}. ${n}`, i)));
+function setLight(p) { // p.sp тут у масштабі клавіатури
+  if (p.ef >= $('ef').length) $('ef').add(new Option(L(`${p.ef}. Невідомий`, `${p.ef}. Unknown`), p.ef));
+  $('ef').value = p.ef; $('br').value = p.br; $('sp').value = Math.max(0, 4 - p.sp); $('rb').checked = !!p.rb; $('co').value = p.co; outs();
+}
+const writeLight = p => change(c => {
+  c[1] = p.ef; c[2] = p.br; c[3] = 4 - p.sp;
+  if (p.rb) c[5] = 255; else { const v = parseInt(p.co.slice(1), 16); c[5] = 0; c[6] = v >> 16; c[7] = v >> 8 & 255; c[8] = v & 255; }
+}, [1, 2, 3, 5, 6, 7, 8]);
+for (const p of PRESETS) {
+  const b = document.createElement('button'), bar = document.createElement('b');
+  b.className = 'w'; bar.style.background = p.rb ? 'linear-gradient(90deg,#f33,#fb0,#3c6,#39f,#c3f)' : p.co;
+  b.append(bar, p.n);
+  b.onclick = () => job(L(`Вмикаю «${p.n}»…`, `Applying ${p.n}…`), async () => { await writeLight(p); say(L(`Підсвітка: ${p.n}.`, `Lighting: ${p.n}.`), 'ok'); });
+  $('presets').append(b);
+}
+$('apply').onclick = () => {
+  const p = {ef: +$('ef').value, br: +$('br').value, sp: +$('sp').value, rb: $('rb').checked, co: $('co').value};
+  job(L('Записую підсвітку…', 'Writing the lighting…'), async () => { await writeLight(p); say(L('Підсвітку застосовано.', 'Lighting applied.'), 'ok'); });
+};
+$('undo').onclick = () => job(L('Повертаю підсвітку…', 'Restoring the lighting…'), async () => {
+  const was = lightBefore;
+  await change(c => c.set(was, 1), [1, 2, 3, 5, 6, 7, 8]);
+  say(L('Підсвітка така, як була при підключенні.', 'Lighting is back to how it was on connect.'), 'ok');
+});
+for (const i of ['br', 'sp']) $(i).oninput = outs;
+$('co').oninput = () => { $('rb').checked = false; };
+
+// ---------- зображення ----------
+// Клавіатура має одну затримку кадру на обидві картинки. Підбираємо її так, щоб обидві GIF ішли
+// зі своєю швидкістю, а разом було не більше 116 кадрів.
+function plan(items) { // [{n, total}] -> {ms, counts}
+  const anim = items.filter(s => s.n > 1);
+  if (!anim.length) return {ms: 100, counts: items.map(() => 1)};
+  let ms = Math.max(MINMS, Math.round(Math.min(...anim.map(s => s.total / s.n))));
+  const counts = () => items.map(s => {
+    if (s.n < 2) return 1;
+    const k = Math.max(1, Math.round(s.total / ms));
+    return Math.abs(k - s.n) <= s.n * 0.05 ? s.n : k; // через округлення кадр-другий не викидаємо
+  });
+  while (counts().reduce((a, b) => a + b) > MAXF) ms++;
+  return {ms: Math.min(65535, ms), counts: counts()};
+}
+const pick = (s, k) => Array.from({length: k}, (_, j) => { const i = s.ends.findIndex(e => e > j * s.total / k); return s.src[i < 0 ? s.src.length - 1 : i]; });
+const scratch = document.createElement('canvas'); scratch.width = W; scratch.height = H;
+const sx = scratch.getContext('2d', {willReadFrequently: true});
+function fitFrame(img, w0, h0) {
+  sx.imageSmoothingQuality = 'high'; sx.fillStyle = '#000'; sx.fillRect(0, 0, W, H);
+  const s = Math[$('fit').value === 'cover' ? 'max' : 'min'](W / w0, H / h0), w = w0 * s, h = h0 * s;
+  sx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+  return sx.getImageData(0, 0, W, H);
+}
+async function typeOf(f) {
+  const b = new Uint8Array(await f.slice(0, 12).arrayBuffer()), t = String.fromCharCode(...b);
+  if (t.startsWith('GIF8')) return 'image/gif';
+  if (t.startsWith('RIFF') && t.slice(8) === 'WEBP') return 'image/webp';
+  if (t.slice(1, 4) === 'PNG') return 'image/png';
+  return f.type;
+}
+async function decode(f) {
+  const type = await typeOf(f);
+  if (type && 'ImageDecoder' in window && await ImageDecoder.isTypeSupported(type)) {
+    const d = new ImageDecoder({data: await f.arrayBuffer(), type});
+    try {
+      await d.tracks.ready; // без цього список доріжок ще порожній
+      await d.completed;
+      const n = d.tracks.selectedTrack.frameCount;
+      if (n > 1500) throw Object.assign(Error(L(`У GIF забагато кадрів: ${n}. Скороти її хоча б до 1500.`, `This GIF has too many frames: ${n}. Cut it to 1500 or fewer.`)), {tooLong: true});
+      if (n > 1) {
+        const src = [], ends = []; let total = 0;
+        for (let i = 0; i < n; i++) {
+          const {image} = await d.decode({frameIndex: i});
+          total += Math.max(10, (image.duration || 100000) / 1000);
+          ends.push(total); src.push(fitFrame(image, image.displayWidth, image.displayHeight)); image.close();
+        }
+        return {src, ends, total};
+      }
+    } finally { d.close(); }
+  }
+  const b = await createImageBitmap(f), src = [fitFrame(b, b.width, b.height)];
+  b.close();
+  return {src, ends: [100], total: 100};
+}
+function replan() {
+  const have = slots.filter(Boolean);
+  job2 = null;
+  if (have.length) {
+    // порожня позиція отримає нерухомий перший кадр сусідньої
+    const both = slots.map(s => s || {src: have[0].src.slice(0, 1), ends: [100], total: 100, filler: true});
+    const r = plan(both.map(s => ({n: s.src.length, total: s.total})));
+    job2 = {ms: r.ms, frames: both.map((s, i) => pick(s, r.counts[i]))};
+  }
+  slots.forEach((s, i) => {
+    const el = $('i' + i), k = job2 ? job2.frames[i].length : 0;
+    $('x' + i).hidden = !s; el.className = 'info';
+    if (!s) { el.textContent = job2 ? L('Не вибрано: стане нерухомий кадр сусідньої', 'Empty: will hold a still from the other one') : L('Вибери файл або перетягни сюди', 'Choose a file or drop it here'); return; }
+    const n = s.src.length, name = s.name.length > 30 ? s.name.slice(0, 27) + '…' : s.name;
+    if (n === 1) { el.textContent = L(`${name}: одна картинка`, `${name}: still picture`); el.classList.add('good'); }
+    else {
+      const cut = k < n;
+      el.textContent = L(`${name}: ${n} кадрів, ${(s.total / 1000).toFixed(1)} с. `, `${name}: ${n} frames, ${(s.total / 1000).toFixed(1)} s. `) + (cut ? L(`Запишу ${k}, зайві проріджу`, `Will write ${k}, evenly thinned out`) : k > n ? L(`Влазить, займе ${k} місць`, `Fits, takes ${k} places`) : L('Влазить повністю', 'Fits completely'));
+      el.classList.add(cut ? 'cut' : 'good');
+    }
+  });
+  const [a, b] = job2 ? job2.frames.map(f => f.length) : [0, 0];
+  $('total').textContent = L(`Кадрів: ${a + b} зі ${MAXF}`, `Frames: ${a + b} of ${MAXF}`);
+  $('m1').style.width = a / MAXF * 100 + '%'; $('m2').style.width = b / MAXF * 100 + '%';
+  $('pace').textContent = job2 && a + b > 2 ? L(`${(1000 / job2.ms).toFixed(1)} кадру/с`, `${(1000 / job2.ms).toFixed(1)} fps`) : '';
+  ui();
+}
+async function take(i, f) {
+  let r;
+  try { r = await decode(f); } catch (e) {
+    if (e.tooLong) throw e;
+    const kind = `${await typeOf(f).catch(() => '') || '?'}, ${Math.round(f.size / 1024)} KB`;
+    throw Error(L(`Не вдалося прочитати файл (${kind}): ${e.message}`, `Could not read this file (${kind}): ${e.message}`));
+  }
+  slots[i] = {...r, name: f.name, file: f}; replan();
+  say(L(`Картинка ${i + 1} готова.`, `Picture ${i + 1} is ready.`), 'ok');
+}
+const load = (i, f) => job(L(`Читаю ${f.name}…`, `Reading ${f.name}…`), () => take(i, f));
+// Перетягнуте прямо із сайту: файла може не бути, зате є адреса картинки.
+function dropped(dt) {
+  const img = new DOMParser().parseFromString(dt.getData('text/html'), 'text/html').querySelector('img');
+  const urls = [img && img.getAttribute('src'), ...dt.getData('text/uri-list').split(/\r?\n/)].filter(u => u && /^https:/i.test(u));
+  return {file: dt.files[0], urls};
+}
+const loadDrop = (i, {file, urls}) => job(L('Читаю перетягнуте…', 'Reading the dropped item…'), async () => {
+  if (file) { try { return await take(i, file); } catch (e) { if (!urls.length) throw e; } }
+  for (const u of urls) {
+    try {
+      const res = await fetch(u, {credentials: 'omit', referrerPolicy: 'no-referrer'}), b = await res.blob();
+      if (!res.ok || !(await typeOf(b)).startsWith('image/')) continue;
+      return await take(i, new File([b], decodeURIComponent(new URL(u).pathname.split('/').pop()) || L('картинка', 'picture'), {type: b.type}));
+    } catch (e) { if (e.tooLong) throw e; }
+  }
+  throw Error(L('Із сайту напряму не вийшло. Збережи гіфку на диск (права кнопка, «Зберегти зображення як») і вибери файл.', 'Could not take it straight from the site. Save the GIF to disk (right click, Save image as) and choose the file.'));
+});
+[0, 1].forEach(i => {
+  $('f' + i).onchange = () => { const f = $('f' + i).files[0]; $('f' + i).value = ''; if (f) load(i, f); };
+  $('b' + i).onclick = $('c' + i).onclick = () => { if (!busy) $('f' + i).click(); };
+  $('x' + i).onclick = () => { slots[i] = null; replan(); };
+  const s = $('s' + i);
+  s.ondragover = e => { e.preventDefault(); if (!busy) s.classList.add('over'); };
+  s.ondragleave = () => s.classList.remove('over');
+  s.ondrop = e => { e.preventDefault(); s.classList.remove('over'); if (!busy) loadDrop(i, dropped(e.dataTransfer)); };
+});
+for (const t of ['dragover', 'drop']) addEventListener(t, e => e.preventDefault()); // файл повз рамку не відкриє іншу сторінку
+$('fit').onchange = () => job(L('Перераховую…', 'Recalculating…'), async () => {
+  for (const s of slots) if (s) Object.assign(s, await decode(s.file));
+  replan(); say('');
+});
+// ---------- захист від необережного запису ----------
+// Вигаданий час доводить дві речі: людина дивиться на клавіатуру, і цифри на ній справді є.
+let probe = null, probeOk = false;   // {at: хвилини від півночі, t: коли записали}
+let fake = store.get('th80-fake') === '1'; // на клавіатурі зараз вигаданий час
+function setFake(on) { fake = on; store.set('th80-fake', on ? '1' : ''); }
+function probeMatch(text, at, elapsedMs) {
+  const m = /^\s*(\d{1,2})\s*[:.\- ]?\s*(\d{2})\s*$/.exec(text);
+  if (!m || +m[1] > 23 || +m[2] > 59) return false;
+  const diff = +m[1] * 60 + +m[2] - at;
+  return diff >= 0 && diff <= Math.floor(elapsedMs / 60000) + 1;
+}
+function guardUi() {
+  const v = $('gv').value, ack = $('ga').checked;
+  $('gno').disabled = busy;
+  $('gt').disabled = busy || probeOk || !(dev && cfg);
+  $('gc').disabled = busy || !probe || probeOk;
+  $('gok').disabled = busy || v !== '1.00' || !probeOk || fake || !ack || !job2 || !(dev && cfg);
+  let t = '', k = '';
+  if (!(dev && cfg)) [t, k] = [L('Клавіатуру відключено.', 'Keyboard disconnected.'), 'bad'];
+  else if (v === 'other') [t, k] = [L('На іншій версії запис картинок закрито. Час і підсвітка працюють.', 'Writing pictures is locked on other versions. Clock and lighting still work.'), 'bad'];
+  else if (probe && !probeOk && $('gc').value.replace(/\D/g, '').length >= 4) [t, k] = [L('Не збігається. Якщо цифр на екрані немає, нічого не записуй.', 'That does not match. If the digits are missing, do not write anything.'), 'bad'];
+  else if (probeOk) [t, k] = [L('Цифри на місці.', 'The digits are fine.'), 'good'];
+  $('gm').textContent = t; $('gm').className = k;
+}
+$('gv').value = store.get('th80-usb') === '1.00' ? '1.00' : '';
+$('gv').onchange = () => { store.set('th80-usb', $('gv').value); guardUi(); };
+$('ga').onchange = guardUi;
+$('gt').onclick = async () => {
+  $('gc').value = ''; probe = null;
+  await job(L('Показую перевірочний час…', 'Showing a test time…'), async () => {
+    const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+    let at;
+    do { at = (10 + Math.floor(Math.random() * 10)) * 60 + 10 + Math.floor(Math.random() * 45); } while (Math.abs(at - cur) < 10);
+    setFake(true);
+    const d = new Date(now); d.setHours(Math.floor(at / 60), at % 60, 0, 0);
+    await change(c => setClock(c, d), [33]);
+    probe = {at, t: Date.now()};
+  });
+  if (!probe) { $('gm').textContent = $('msg').textContent; $('gm').className = 'bad'; }
+  else $('gc').focus();
+};
+const realTime = () => job(L('Повертаю справжній час…', 'Restoring the real time…'), sync);
+$('gc').oninput = async () => {
+  if (probe && probeMatch($('gc').value, probe.at, Date.now() - probe.t)) { probeOk = true; await realTime(); }
+  guardUi();
+};
+$('guard').oncancel = e => { if (busy) e.preventDefault(); };
+$('guard').onclose = () => { if (fake && dev && !busy) realTime(); probe = null; };
+$('gno').onclick = () => $('guard').close();
+$('gok').onclick = () => { if ($('gok').disabled || fake) return; $('guard').close(); writePictures(); };
+$('upload').onclick = () => { probe = null; probeOk = false; $('ga').checked = false; $('gc').value = ''; guardUi(); $('guard').showModal(); };
+
+function writePictures() {
+  if (!job2 || !probeOk || $('gv').value !== '1.00') return;
+  probeOk = false;
+  const {frames, ms} = job2, [n1, n2] = frames.map(f => f.length);
+  const first = slots[0] ? 1 : 2;
+  if (n1 + n2 > MAXF) return say(L('Забагато кадрів.', 'Too many frames.'), 'err');
+  job(L('Готую запис…', 'Preparing…'), async () => {
+    const c = await readCfg(), all = new Uint8Array(FRAME * (n1 + n2));
+    // V0100 не вміє тримати понад 116 кадрів. Більше число означає іншу прошивку з іншою картою памʼяті.
+    if (c[34] + c[46] > MAXF) throw Error(L('Схоже, тут інша прошивка: кадрів у памʼяті більше, ніж вміщує V0100. Нічого не стерто й не записано.', 'This looks like different firmware: more frames are stored than V0100 can hold. Nothing was erased or written.'));
+    frames.flat().forEach((f, i) => all.set(encode(f.data), i * FRAME)); // спершу картинка 1, одразу за нею картинка 2
+    c[33] = first; c[34] = n1; c[46] = n2; c[43] = ms & 255; c[44] = ms >> 8;
+    const bar = $('prog');
+    bar.value = 0; bar.hidden = false;
+    let awake = null;
+    try { awake = await navigator.wakeLock.request('screen'); } catch {}
+    try {
+      await writeCfg(c);
+      $('msg').textContent = L('Стираю старі картинки, це може тривати кілька хвилин. Не відключай кабель.', 'Erasing the old pictures, this can take a few minutes. Keep the cable plugged in.');
+      store.set('th80-torn', '1');
+      await ex(0x23); await ex(1);
+      const t0 = performance.now();
+      for (let o = 0, k = 1; o < all.length; o += CHUNK, k++) {
+        await ex(0x21, all.subarray(o, o + CHUNK), o);
+        if (k % 200 === 0) {
+          const done = o + CHUNK, left = Math.ceil((performance.now() - t0) / done * (all.length - done) / 1000);
+          bar.value = done / all.length;
+          $('msg').textContent = L(`Записую, лишилось приблизно ${left > 90 ? Math.ceil(left / 60) + ' хв' : left + ' с'}. Не відключай кабель.`, `Writing, about ${left > 90 ? Math.ceil(left / 60) + ' min' : left + ' s'} left. Keep the cable plugged in.`);
+        }
+      }
+      await ex(2);
+      store.set('th80-torn', '');
+    } finally { bar.hidden = true; if (awake) awake.release().catch(() => {}); }
+    cfg = await readCfg(); show();
+    say(L('Записано. Натисни «Синхронізувати час» і перевір цифри годинника.', 'Done. Press Sync time and check the clock digits.'), 'ok');
+  });
+}
+function draw(t) {
+  requestAnimationFrame(draw);
+  if (t - lastDraw < 50) return;
+  lastDraw = t;
+  ctxs.forEach((x, i) => {
+    if (job2) return x.putImageData(job2.frames[i][Math.floor(t / job2.ms) % job2.frames[i].length], 0, 0);
+    x.fillStyle = '#0b0d10'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#8b9098'; x.font = '600 64px -apple-system,sans-serif'; x.textAlign = 'center'; x.fillText(i + 1, W / 2, 90);
+  });
+  $('now').textContent = new Date().toLocaleTimeString(L('uk', 'en-GB'));
+}
+requestAnimationFrame(draw);
+addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
+
+setLight({ef: 6, br: 5, sp: 2, co: '#ffe6c8'}); replan(); report();
+if (!navigator.hid) say(L('Цей браузер не вміє працювати з USB-клавіатурою. Відкрий файл у Chrome або Edge.', 'This browser cannot talk to USB keyboards. Use Chrome or Edge on a computer.'), 'err');
+else {
+  navigator.hid.addEventListener('disconnect', e => {
+    if (e.device !== dev) return;
+    dev = null; cfg = null; lightBefore = null;
+    if (pending) pending.no(Error(L('Клавіатуру відключено.', 'Keyboard disconnected.')));
+    show(); say(L('Клавіатуру відключено.', 'Keyboard disconnected.'), 'err');
+  });
+  const auto = async () => {
+    const list = await navigator.hid.getDevices();
+    if (!dev && list.some(isScreen)) job(L('Підключаюсь…', 'Connecting…'), () => use(list));
+  };
+  navigator.hid.addEventListener('connect', () => setTimeout(auto, 500));
+  auto();
+}
+</script>
+</body>
+</html>
