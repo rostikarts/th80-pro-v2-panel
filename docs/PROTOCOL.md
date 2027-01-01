@@ -1,5 +1,7 @@
 # Screen protocol notes, firmware V0100
 
+[Українською](PROTOCOL.uk.md)
+
 The packet format comes from [th80-studio](https://github.com/Clouddios/th80-studio). The memory map was found by static analysis of the vendor's public V0100 update for the TH80 Pro V2. No firmware is included here. Other versions may differ.
 
 ## Packets

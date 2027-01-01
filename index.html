@@ -10,7 +10,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#17191c;--card:#212429;--ink:#eceae4;--mut:#a0a5ad;--line:#3a3e46;--acc:#ef7a4d;--accink:#1b1008;--two:#7fb2d3;--ok:#6cc48e;--warnbg:#3a241a;--warnink:#ffc9b0}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{min-height:100vh;max-width:1060px;margin:0 auto;padding:12px 16px;display:grid;gap:10px;align-content:center;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"head head" "pics clock" "pics light"}
+main{min-height:100vh;max-width:1060px;margin:0 auto;padding:12px 16px;display:grid;gap:10px;align-content:center;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"head head" "pics clock" "pics light" "foot foot"}
 header{grid-area:head;display:flex;align-items:center;gap:8px}
 header>div{flex:1;min-width:0}
 h1{font-size:18px;margin:0;letter-spacing:-.01em}
@@ -21,6 +21,8 @@ section{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 #pics h2{margin:0}
 #clock{grid-area:clock}
 #light{grid-area:light}
+footer{grid-area:foot;text-align:center;color:var(--mut);font-size:12px}
+footer a{color:inherit}
 button,select{font:inherit;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 select{font-weight:400;background:var(--card);padding:5px 8px;min-width:0}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
@@ -62,7 +64,7 @@ dialog::backdrop{background:#0008}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--bg);border-radius:8px;padding:10px;margin:10px 0 0;max-height:50vh;overflow:auto}
 [hidden]{display:none!important}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
-@media(max-width:960px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "pics" "clock" "light"}}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "pics" "clock" "light" "foot"}}
 @media(max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}header{flex-wrap:wrap}header>div{flex-basis:100%}}
 </style>
 </head>
@@ -106,6 +108,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
   </div>
   <div class="row"><button class="w pri" id="apply" data-en="Apply">Застосувати</button><button class="w" id="undo" data-en="Undo">Повернути, як було</button></div>
 </section>
+
+<footer><span data-en="Unofficial project, not affiliated with EPOMAKER. No warranty, use at your own risk.">Неофіційний проєкт, не повʼязаний з EPOMAKER. Без гарантій, користуєшся на власний ризик.</span> <a id="more" href="https://github.com/rostikarts/th80-pro-v2-panel/blob/main/README.uk.md" target="_blank" rel="noopener" data-en="Details">Докладніше</a></footer>
 </main>
 
 <dialog id="guard" aria-labelledby="gT" style="width:min(560px,92vw)"><h2 id="gT" data-en="Three checks before writing">Три перевірки перед записом</h2>
@@ -141,6 +145,7 @@ const L = (uk, en) => lang === 'uk' ? uk : en;
 document.documentElement.lang = lang;
 if (lang === 'en') {
   document.title = 'TH80 Panel';
+  $('more').href = 'https://github.com/rostikarts/th80-pro-v2-panel#readme';
   document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
   document.querySelectorAll('[data-en-label]').forEach(e => e.setAttribute('aria-label', e.dataset.enLabel));
 }

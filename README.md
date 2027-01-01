@@ -4,7 +4,7 @@ Set the clock, the screen pictures and the lighting of an **EPOMAKER TH80 Pro V2
 
 **[Open the panel](https://rostikarts.github.io/th80-pro-v2-panel/)** (Chrome or Edge on a computer)
 
-*[Українською нижче](#українською)*
+**[Опис українською](README.uk.md)**
 
 The vendor's tool for the screen of this keyboard is Windows-only. This is a single HTML page that talks to the keyboard over USB through [WebHID](https://developer.mozilla.org/docs/Web/API/WebHID_API).
 
@@ -67,28 +67,8 @@ See [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 Written with the help of Claude.
 
-Independent project, not affiliated with EPOMAKER. Use at your own risk. [MIT license](LICENSE).
+## Disclaimer
 
----
+This is an unofficial project, not affiliated with or endorsed by EPOMAKER. It comes as is, without any warranty. The page writes settings and pictures to your keyboard, and **you use it at your own risk**: the authors are not liable for lost pictures or clock digits, a keyboard that stops working, or any other damage. The full terms are in the [MIT license](LICENSE).
 
-## Українською
-
-Годинник, картинки на екрані та підсвітка **EPOMAKER TH80 Pro V2** прямо з браузера. Без Windows, драйверів і встановлення.
-
-**Перед записом картинок**
-
-- **Обидві картинки в клавіатурі стираються назавжди.** Прочитати їх назад не можна, тож бережи вихідні файли.
-- **На деяких прошивках можуть зникнути цифри годинника.** У версії V0100 код стирає лише ділянку картинок, і на єдиній перевіреній клавіатурі годинник уцілів. Але автор TH80 Bar пише, що в нього цифри зникли. Найімовірніше, справа у версії прошивки.
-- Синхронізація часу й підсвітка памʼяті картинок не чіпають.
-
-**Як користуватися**
-
-1. Постав перемикач на клавіатурі **посередину** й підключи USB-кабель. Через Bluetooth і 2.4G не працює.
-2. Закрий VIA та рідну програму.
-3. Відкрий [сторінку](https://rostikarts.github.io/th80-pro-v2-panel/) в **Chrome або Edge** на компʼютері.
-4. Натисни **«Підключити»** і вибери клавіатуру.
-5. Додай одну чи дві картинки й натисни **«Записати на клавіатуру»**.
-
-Перед записом сторінка перевіряє версію USB і виводить на клавіатуру **вигаданий час**. Треба ввести те, що бачиш на екрані. Якщо цифр немає, запис не відкриється.
-
-Схожа за назвою **TH80 V2 Pro** це інша клавіатура, вона не підтримується.
+EPOMAKER and TH80 are trademarks of their respective owners.
