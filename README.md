@@ -36,10 +36,6 @@ ioreg -p IOUSB -l -w0 | grep -E '"(USB Product Name|bcdDevice)"'
 4. Press **Connect** and pick the keyboard.
 5. Add one or two pictures and press **Write to keyboard**. The page runs its checks first.
 
-### Install it as an app
-
-In Chrome open the menu (three dots), then **Cast, save, and share**, then **Install page as app**. It gets its own icon and window. It still needs Chrome on the computer and an internet connection to start.
-
 ### Checks before writing
 
 Writing stays locked until all of these pass:
