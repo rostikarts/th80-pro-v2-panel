@@ -1,6 +1,6 @@
-# TH80 PRO V2 Panel
+# TH80 Pro V2 Control
 
-Set the clock, the screen pictures and the lighting of an **EPOMAKER TH80 Pro V2** from a browser. No Windows, no drivers, nothing to install.
+Clock, GIFs and lighting for the **EPOMAKER TH80 Pro V2** from your browser. No Windows needed, nothing to install.
 
 **[Open the panel](https://rostikarts.github.io/th80-pro-v2-panel/)** (Chrome or Edge on a computer)
 

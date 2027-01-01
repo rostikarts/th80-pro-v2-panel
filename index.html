@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TH80 Панель</title>
+<title>Керування TH80 Pro V2</title>
+<meta name="description" content="Clock, GIFs and lighting for the EPOMAKER TH80 Pro V2 from your browser. No Windows needed. Unofficial.">
+<meta property="og:title" content="TH80 Pro V2 Control">
+<meta property="og:description" content="Clock, GIFs and lighting from your browser. No Windows needed. Unofficial project.">
 <!-- Протокол: th80-studio (Clouddios, MIT), звірено з th80-bar (MIT), th80screen-control і кодом прошивки V0100. -->
 <style>
 :root{--bg:#eceae4;--card:#faf9f6;--ink:#22252a;--mut:#656a72;--line:#d5d2c9;--acc:#b23c17;--accink:#fff;--two:#3f6f8f;--ok:#2c7a4b;--warnbg:#fbe9dd;--warnink:#7a2c10;--screen:#0b0d10}
@@ -16,6 +19,7 @@ header>div{flex:1;min-width:0}
 h1{font-size:18px;margin:0;letter-spacing:-.01em}
 h2{font-size:15px;margin:0 0 8px}
 .mut{color:var(--mut);font-size:13px}
+.tag{margin-bottom:4px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 #pics{grid-area:pics;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
 #pics h2{margin:0}
@@ -71,7 +75,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <body>
 <main>
 <header>
-  <div><h1 data-en="TH80 Panel">TH80 Панель</h1><div class="mut" id="iDev" data-en="Plug the keyboard in with its cable, mode switch in the middle">Підключи клавіатуру кабелем, перемикач посередині</div><div id="msg" role="status" aria-live="polite"></div></div>
+  <div><h1 data-en="TH80 Pro V2 Control">Керування TH80 Pro V2</h1><div class="tag" data-en="Clock, GIFs and lighting from your browser. No Windows needed.">Годинник, гіфки та підсвітка прямо з браузера. Без Windows.</div><div class="mut" id="iDev" data-en="Plug the keyboard in with its cable, mode switch in the middle">Підключи клавіатуру кабелем, перемикач посередині</div><div id="msg" role="status" aria-live="polite"></div></div>
   <button id="lang" aria-label="Language"></button>
   <button id="diag" data-en="Diagnostics">Діагностика</button>
   <button class="pri" id="connect" data-en="Connect">Підключити</button>
@@ -144,7 +148,7 @@ const lang = ['uk', 'en'].includes(hash) ? hash : store.get('th80-lang') || (/^u
 const L = (uk, en) => lang === 'uk' ? uk : en;
 document.documentElement.lang = lang;
 if (lang === 'en') {
-  document.title = 'TH80 Panel';
+  document.title = 'TH80 Pro V2 Control';
   $('more').href = 'https://github.com/rostikarts/th80-pro-v2-panel#readme';
   document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
   document.querySelectorAll('[data-en-label]').forEach(e => e.setAttribute('aria-label', e.dataset.enLabel));
