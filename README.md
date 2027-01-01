@@ -44,7 +44,7 @@ The vendor's tool for the screen is Windows-only. This one is made for both macO
 | EPOMAKER TH80 Pro V2, USB `320f:5055`, version 1.00 | Supported |
 | Same keyboard, other firmware | Unknown, see [Risks](#risks) |
 | TH80, TH80 Pro, TH80 V2, TH80 V2 **Pro**, TH80-X | Not supported. The names are similar, the keyboards are not the same |
-| Look-alikes from other brands, such as Ajazz AK820 Pro or ZUOYA GMK87 | Not supported, even if the case or the USB code matches |
+| Keyboards from other brands, including ones with the same USB code (ZUOYA GMK87) | Not supported |
 | Chrome or Edge on macOS or Windows | Supported by design |
 | Safari, Firefox, phones and tablets | Not supported, they have no WebHID |
 | Bluetooth and the 2.4 GHz dongle | Not supported, a USB cable is required |
@@ -168,4 +168,4 @@ This is an independent, unofficial project. It is not affiliated with, endorsed 
 
 The software is provided "as is", without warranty of any kind. It writes settings, pictures and key assignments to your keyboard, and **you use it at your own risk**. To the extent the law allows, the authors are not liable for lost pictures, macros or clock digits, a keyboard that stops working, loss of the vendor's warranty, or any other damage. The full terms are in the [MIT license](LICENSE).
 
-EPOMAKER, TH80, Ajazz, ZUOYA and other names are trademarks of their respective owners and are used here only to identify the products.
+EPOMAKER, TH80, ZUOYA and other names are trademarks of their respective owners and are used here only to identify the products.
