@@ -34,22 +34,14 @@ ioreg -p IOUSB -l -w0 | grep -E '"(USB Product Name|bcdDevice)"'
 2. Close VIA and any vendor software.
 3. Open [the page](https://rostikarts.github.io/th80-pro-v2-panel/) in **Chrome or Edge** on a computer. Safari and Firefox will not work.
 4. Press **Connect** and pick the keyboard.
-5. Add one or two pictures and press **Write to keyboard**. The page runs its checks first.
+5. Before the first write, press **Sync time** and make sure every clock digit is visible.
+6. Add one or two pictures, press **Write to keyboard** and confirm.
 
 ### Install it as an app
 
 In Chrome open the menu (three dots), then **Cast, save, and share**, then **Install page as app**. It gets its own icon and window. It still needs Chrome on the computer and an internet connection to start.
 
-### Checks before writing
-
-Writing stays locked until all of these pass:
-
-- You confirm that the USB version is 1.00.
-- The keyboard shows a **made-up time** and you type what you see. This proves that the clock digits are there and that you are looking at the right keyboard. The real time comes back afterwards.
-- You accept that both stored pictures will be erased.
-- The product name is TH80 Pro V2, only one such keyboard is connected, and it does not hold more frames than V0100 can.
-
-If a write is interrupted, the page says so the next time you connect.
+The page refuses to write if the product name is not TH80 Pro V2, if two such keyboards are connected, or if the keyboard holds more frames than V0100 can. It cannot read the firmware version, so check that yourself. If a write is interrupted, the page says so the next time you connect.
 
 You can also download `index.html` and open it from disk. Nothing is uploaded anywhere. The page goes online only if you drop a GIF onto it straight from a website.
 

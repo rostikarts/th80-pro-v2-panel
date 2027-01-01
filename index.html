@@ -63,10 +63,6 @@ progress{width:100%;height:8px;accent-color:var(--acc);display:block}
 #msg{font-size:13px;min-height:18px;color:var(--mut)}
 #msg.err{color:var(--acc);font-weight:600}#msg.ok{color:var(--ok);font-weight:600}
 dialog{width:min(720px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:16px}
-.steps{margin:0 0 10px;padding-left:20px;display:grid;gap:14px}
-.steps li>*{margin-top:6px}.steps li>label:first-child,.steps li>span:first-child{display:block;margin-top:0;font-weight:600}.steps label.chk{font-weight:400!important;display:flex!important}
-#gc{font:600 16px/1 inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
-#gm{min-height:20px;font-weight:600;font-size:13px}#gm.good{color:var(--ok)}#gm.bad{color:var(--acc)}
 dialog::backdrop{background:#0008}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--bg);border-radius:8px;padding:10px;margin:10px 0 0;max-height:50vh;overflow:auto}
 [hidden]{display:none!important}
@@ -95,7 +91,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
   </div>
   <div><div class="row" style="justify-content:space-between"><span id="total">Кадрів: 0 зі 116</span><span class="mut" id="pace"></span></div><div class="meter" aria-hidden="true"><i id="m1"></i><i id="m2"></i></div></div>
   <div class="warn" data-en="Writing erases both stored pictures for good. Tested on a single keyboard with firmware V0100. On other versions the clock digits may disappear too, and there is no known way to restore them.">Запис назавжди стирає обидві картинки. Перевірено на одній клавіатурі з прошивкою V0100. На інших версіях можуть зникнути й цифри годинника, повернути їх нічим.</div>
-  <button class="pri" id="upload" disabled data-en="Write to keyboard…">Записати на клавіатуру…</button>
+  <button class="pri" id="upload" disabled data-en="Write to keyboard">Записати на клавіатуру</button>
   <div class="mut" id="need"></div>
   <progress id="prog" max="1" value="0" aria-label="Хід запису" data-en-label="Write progress" hidden></progress>
 </section>
@@ -118,19 +114,6 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 
 <footer><span data-en="Unofficial project, not affiliated with EPOMAKER. No warranty, use at your own risk.">Неофіційний проєкт, не повʼязаний з EPOMAKER. Без гарантій, користуєшся на власний ризик.</span> <a id="more" href="https://github.com/rostikarts/th80-pro-v2-panel/blob/main/README.uk.md" target="_blank" rel="noopener" data-en="Details">Докладніше</a></footer>
 </main>
-
-<dialog id="guard" aria-labelledby="gT" style="width:min(560px,92vw)"><h2 id="gT" data-en="Three checks before writing">Три перевірки перед записом</h2>
-  <ol class="steps">
-    <li><label for="gv" data-en="USB version of this keyboard">Версія USB у цієї клавіатури</label>
-      <select id="gv"><option value="" data-en="I have not checked">Ще не дивився</option><option value="1.00">1.00</option><option value="other" data-en="Something else">Інша</option></select>
-      <div class="mut" data-en="Mac: System Information, USB, the keyboard, Version. Windows: Device Manager, Hardware Ids, REV_0100 means 1.00.">Mac: «Системна інформація», USB, клавіатура, «Версія». Windows: «Диспетчер пристроїв», ІД обладнання, REV_0100 означає 1.00.</div></li>
-    <li><span data-en="Are the clock digits alive?">Чи живі цифри годинника?</span>
-      <div class="row"><button id="gt" data-en="Show a test time">Показати перевірочний час</button><input id="gc" inputmode="numeric" maxlength="5" size="6" autocomplete="off" placeholder="00:00" aria-label="Час на екрані клавіатури" data-en-label="Time shown on the keyboard"></div>
-      <div class="mut" data-en="The keyboard will show a made-up time. Type the hours and minutes you see on it. The real time comes back by itself.">Клавіатура покаже вигаданий час. Введи години й хвилини, які бачиш на ній. Справжній час повернеться сам.</div></li>
-    <li><label class="chk"><input type="checkbox" id="ga"><span data-en="I have my own copies. Both pictures in the keyboard will be erased for good, and the clock digits are at my own risk.">Вихідні файли в мене є. Обидві картинки в клавіатурі зітруться назавжди, а за цифри годинника ризикую сам.</span></label></li>
-  </ol>
-  <div id="gm" role="status" aria-live="polite"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="gno" data-en="Cancel">Скасувати</button><button class="pri" id="gok" data-en="Erase and write">Стерти й записати</button></div></dialog>
 
 <dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT" data-en="Diagnostics">Діагностика</h2>
   <p class="mut" style="margin:0 0 10px" data-en="If something does not work, copy this report into a GitHub issue. It never contains anything you typed. This is an independent project, not affiliated with EPOMAKER.">Якщо щось не працює, скопіюй звіт і додай його до звернення на GitHub. Набраного тексту в ньому немає. Це незалежний проєкт, не повʼязаний з EPOMAKER.</p>
@@ -243,7 +226,6 @@ function ui() {
   const need = [!(dev && cfg) && L('підключи клавіатуру', 'connect the keyboard'), !job2 && L('вибери картинку', 'choose a picture')].filter(Boolean);
   $('need').textContent = busy || !need.length ? '' : L('Щоб записати: ', 'Before writing: ') + need.join(', ') + '.';
   $('connect').textContent = dev ? L('Перечитати', 'Read again') : L('Підключити', 'Connect');
-  guardUi();
 }
 function outs() { for (const i of ['br', 'sp']) $(i + 'O').textContent = $(i).value; }
 function show() {
@@ -259,7 +241,7 @@ function desc(d) {
 }
 function report() {
   const first = store.get('th80-first');
-  $('rep').textContent = [L('Сторінка: публічна версія 2', 'Page: public version 2'), navigator.userAgent, ...seen.map(desc), cfg && L('Налаштування: ', 'Settings: ') + [...cfg].map(b => hx(b)).join(' '),
+  $('rep').textContent = [L('Сторінка: публічна версія 3', 'Page: public version 3'), navigator.userAgent, ...seen.map(desc), cfg && L('Налаштування: ', 'Settings: ') + [...cfg].map(b => hx(b)).join(' '),
     first && L('Перший знімок: ', 'First snapshot: ') + first, ...log.slice(-30)].filter(Boolean).join('\n');
 }
 async function job(text, fn) {
@@ -285,7 +267,7 @@ async function use(list) {
   lightBefore = cfg.slice(1, 10);
   if (!store.get('th80-first')) store.set('th80-first', [...cfg].map(b => hx(b)).join(' '));
   show(); say(L('Підключено.', 'Connected.'), 'ok');
-  if ($('auto').checked || fake) await sync();
+  if ($('auto').checked) await sync();
   if (store.get('th80-torn') === '1') say(L('Минулий запис перервався, картинки неповні. Запиши їх ще раз.', 'The last write was interrupted, so the pictures are incomplete. Write them again.'), 'err');
 }
 // Читає поточний стан, міняє лише потрібні байти, записує і звіряє.
@@ -297,7 +279,6 @@ async function change(fn, check) {
 }
 async function sync() {
   await change(c => setClock(c, new Date(Date.now() + 150)), [33]);
-  setFake(false);
   say(L('Час синхронізовано.', 'Time synced.'), 'ok');
 }
 const view = m => job(L('Перемикаю екран…', 'Switching the screen…'), async () => { await change(c => { c[33] = m; }, [33]); say(L(`На екрані картинка ${m}.`, `Showing picture ${m}.`), 'ok'); });
@@ -483,61 +464,11 @@ $('fit').onchange = () => job(L('Перераховую…', 'Recalculating…')
   for (const s of slots) if (s) Object.assign(s, await decode(s.file));
   replan(); say('');
 });
-// ---------- захист від необережного запису ----------
-// Вигаданий час доводить дві речі: людина дивиться на клавіатуру, і цифри на ній справді є.
-let probe = null, probeOk = false;   // {at: хвилини від півночі, t: коли записали}
-let fake = store.get('th80-fake') === '1'; // на клавіатурі зараз вигаданий час
-function setFake(on) { fake = on; store.set('th80-fake', on ? '1' : ''); }
-function probeMatch(text, at, elapsedMs) {
-  const m = /^\s*(\d{1,2})\s*[:.\- ]?\s*(\d{2})\s*$/.exec(text);
-  if (!m || +m[1] > 23 || +m[2] > 59) return false;
-  const diff = +m[1] * 60 + +m[2] - at;
-  return diff >= 0 && diff <= Math.floor(elapsedMs / 60000) + 1;
-}
-function guardUi() {
-  const v = $('gv').value, ack = $('ga').checked;
-  $('gno').disabled = busy;
-  $('gt').disabled = busy || probeOk || !(dev && cfg);
-  $('gc').disabled = busy || !probe || probeOk;
-  $('gok').disabled = busy || v !== '1.00' || !probeOk || fake || !ack || !job2 || !(dev && cfg);
-  let t = '', k = '';
-  if (!(dev && cfg)) [t, k] = [L('Клавіатуру відключено.', 'Keyboard disconnected.'), 'bad'];
-  else if (v === 'other') [t, k] = [L('На іншій версії запис картинок закрито. Час і підсвітка працюють.', 'Writing pictures is locked on other versions. Clock and lighting still work.'), 'bad'];
-  else if (probe && !probeOk && $('gc').value.replace(/\D/g, '').length >= 4) [t, k] = [L('Не збігається. Якщо цифр на екрані немає, нічого не записуй.', 'That does not match. If the digits are missing, do not write anything.'), 'bad'];
-  else if (probeOk) [t, k] = [L('Цифри на місці.', 'The digits are fine.'), 'good'];
-  $('gm').textContent = t; $('gm').className = k;
-}
-$('gv').value = store.get('th80-usb') === '1.00' ? '1.00' : '';
-$('gv').onchange = () => { store.set('th80-usb', $('gv').value); guardUi(); };
-$('ga').onchange = guardUi;
-$('gt').onclick = async () => {
-  $('gc').value = ''; probe = null;
-  await job(L('Показую перевірочний час…', 'Showing a test time…'), async () => {
-    const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
-    let at;
-    do { at = (10 + Math.floor(Math.random() * 10)) * 60 + 10 + Math.floor(Math.random() * 45); } while (Math.abs(at - cur) < 10);
-    setFake(true);
-    const d = new Date(now); d.setHours(Math.floor(at / 60), at % 60, 0, 0);
-    await change(c => setClock(c, d), [33]);
-    probe = {at, t: Date.now()};
-  });
-  if (!probe) { $('gm').textContent = $('msg').textContent; $('gm').className = 'bad'; }
-  else $('gc').focus();
+$('upload').onclick = () => {
+  if (job2 && confirm(L('Стерти обидві картинки в клавіатурі й записати нові? Повернути старі не можна.', 'Erase both pictures in the keyboard and write the new ones? The old ones cannot be recovered.'))) writePictures();
 };
-const realTime = () => job(L('Повертаю справжній час…', 'Restoring the real time…'), sync);
-$('gc').oninput = async () => {
-  if (probe && probeMatch($('gc').value, probe.at, Date.now() - probe.t)) { probeOk = true; await realTime(); }
-  guardUi();
-};
-$('guard').oncancel = e => { if (busy) e.preventDefault(); };
-$('guard').onclose = () => { if (fake && dev && !busy) realTime(); probe = null; };
-$('gno').onclick = () => $('guard').close();
-$('gok').onclick = () => { if ($('gok').disabled || fake) return; $('guard').close(); writePictures(); };
-$('upload').onclick = () => { probe = null; probeOk = false; $('ga').checked = false; $('gc').value = ''; guardUi(); $('guard').showModal(); };
-
 function writePictures() {
-  if (!job2 || !probeOk || $('gv').value !== '1.00') return;
-  probeOk = false;
+  if (!job2) return;
   const {frames, ms} = job2, [n1, n2] = frames.map(f => f.length);
   const first = slots[0] ? 1 : 2;
   if (n1 + n2 > MAXF) return say(L('Забагато кадрів.', 'Too many frames.'), 'err');
