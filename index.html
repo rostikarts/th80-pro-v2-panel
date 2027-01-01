@@ -63,6 +63,20 @@ progress{width:100%;height:8px;accent-color:var(--acc);display:block}
 #msg{font-size:13px;min-height:18px;color:var(--mut)}
 #msg.err{color:var(--acc);font-weight:600}#msg.ok{color:var(--ok);font-weight:600}
 dialog{width:min(720px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:16px}
+#wd{width:min(560px,92vw);padding:30px 32px;text-align:center;border:3px solid var(--acc);animation:pulse 1.6s ease-in-out infinite}
+#wd::backdrop{background:#0b0d10e8}
+#wt{font-size:26px;font-weight:700;line-height:1.2;color:var(--acc)}
+#wn{font-size:64px;font-weight:700;line-height:1;margin:20px 0 14px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#wp{height:14px}
+#wp.wait{appearance:none;border:0;border-radius:7px;overflow:hidden;background:linear-gradient(90deg,transparent,var(--acc),transparent) 0 0/40% 100% no-repeat var(--line);animation:run 1.4s linear infinite}
+#wp.wait::-webkit-progress-bar{background:transparent}
+@keyframes run{from{background-position:-70% 0}to{background-position:170% 0}}
+#ws{margin-top:14px;font-size:16px;min-height:24px}
+#wc{margin-top:18px;font-size:16px;padding:9px 28px}
+#wd.done{animation:none;border-color:var(--ok)}#wd.done #wt{color:var(--ok)}
+#wd.fail{animation:none}
+@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--acc) 30%,transparent)}}
+@media(prefers-reduced-motion:reduce){#wd{animation:none}}
 dialog::backdrop{background:#0008}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--bg);border-radius:8px;padding:10px;margin:10px 0 0;max-height:50vh;overflow:auto}
 [hidden]{display:none!important}
@@ -93,7 +107,6 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
   <div class="warn" data-en="Writing erases both stored pictures for good. Tested on a single keyboard with firmware V0100. On other versions the clock digits may disappear too, and there is no known way to restore them.">Запис назавжди стирає обидві картинки. Перевірено на одній клавіатурі з прошивкою V0100. На інших версіях можуть зникнути й цифри годинника, повернути їх нічим.</div>
   <button class="pri" id="upload" disabled data-en="Write to keyboard">Записати на клавіатуру</button>
   <div class="mut" id="need"></div>
-  <progress id="prog" max="1" value="0" aria-label="Хід запису" data-en-label="Write progress" hidden></progress>
 </section>
 
 <section id="clock"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="time" id="now"></div><button class="pri w" id="sync" data-en="Sync time">Синхронізувати час</button></div>
@@ -114,6 +127,13 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 
 <footer><span data-en="Unofficial project, not affiliated with EPOMAKER. No warranty, use at your own risk.">Неофіційний проєкт, не повʼязаний з EPOMAKER. Без гарантій, користуєшся на власний ризик.</span> <a id="more" href="https://github.com/rostikarts/th80-pro-v2-panel/blob/main/README.uk.md" target="_blank" rel="noopener" data-en="Details">Докладніше</a></footer>
 </main>
+
+<dialog id="wd" aria-labelledby="wt" aria-describedby="ws">
+  <div id="wt" role="alert"></div>
+  <div id="wn" aria-hidden="true"></div>
+  <progress id="wp" max="1" data-en-label="Write progress" aria-label="Хід запису"></progress>
+  <div id="ws"></div>
+  <button class="pri" id="wc" hidden data-en="OK">Добре</button></dialog>
 
 <dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT" data-en="Diagnostics">Діагностика</h2>
   <p class="mut" style="margin:0 0 10px" data-en="If something does not work, copy this report into a GitHub issue. It never contains anything you typed. This is an independent project, not affiliated with EPOMAKER.">Якщо щось не працює, скопіюй звіт і додай його до звернення на GitHub. Набраного тексту в ньому немає. Це незалежний проєкт, не повʼязаний з EPOMAKER.</p>
@@ -241,7 +261,7 @@ function desc(d) {
 }
 function report() {
   const first = store.get('th80-first');
-  $('rep').textContent = [L('Сторінка: публічна версія 4', 'Page: public version 4'), navigator.userAgent, ...seen.map(desc), cfg && L('Налаштування: ', 'Settings: ') + [...cfg].map(b => hx(b)).join(' '),
+  $('rep').textContent = [L('Сторінка: публічна версія 5', 'Page: public version 5'), navigator.userAgent, ...seen.map(desc), cfg && L('Налаштування: ', 'Settings: ') + [...cfg].map(b => hx(b)).join(' '),
     first && L('Перший знімок: ', 'First snapshot: ') + first, ...log.slice(-30)].filter(Boolean).join('\n');
 }
 async function job(text, fn) {
@@ -467,6 +487,38 @@ $('fit').onchange = () => job(L('Перераховую…', 'Recalculating…')
 $('upload').onclick = () => {
   if (job2 && confirm(L('Стерти обидві картинки в клавіатурі й записати нові? Повернути старі не можна.', 'Erase both pictures in the keyboard and write the new ones? The old ones cannot be recovered.'))) writePictures();
 };
+// ---------- велике вікно на час запису ----------
+let writing = false, ticker = 0;
+const pageTitle = document.title;
+function wrStep(text, part) { // part: 0..1, або null, поки тривалість невідома
+  clearInterval(ticker);
+  $('ws').textContent = $('msg').textContent = text;
+  $('wp').classList.toggle('wait', part === null);
+  if (part === null) { // клавіатура мовчить, тому показуємо, скільки вже минуло
+    const t0 = Date.now(), tick = () => { const n = Math.floor((Date.now() - t0) / 1000); $('wn').textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+    tick(); ticker = setInterval(tick, 500);
+    $('wp').removeAttribute('value'); document.title = L('Стираю, не відключай!', 'Erasing, keep plugged in!');
+  }
+  else { const p = Math.floor(part * 100) + '%'; $('wp').value = part; $('wn').textContent = p; document.title = p + ' ' + L('не відключай!', 'keep plugged in!'); }
+}
+function wrOpen() {
+  writing = true;
+  $('wd').className = ''; $('wc').hidden = true; $('wp').hidden = false; $('wn').hidden = false;
+  if (!$('wd').open) $('wd').showModal();
+  $('wt').textContent = L('Не відʼєднуй клавіатуру!', 'Do not unplug the keyboard!');
+}
+function wrDone(ok, text) {
+  writing = false; clearInterval(ticker); document.title = pageTitle;
+  $('wd').className = ok ? 'done' : 'fail';
+  $('wt').textContent = ok ? L('Готово, картинки записано', 'Done, the pictures are written') : L('Запис перервався', 'The write was interrupted');
+  $('ws').textContent = text; $('wp').hidden = true; $('wn').hidden = true; $('wc').hidden = false;
+  if (!$('wd').open) $('wd').showModal();
+  $('wc').focus();
+}
+$('wc').onclick = () => $('wd').close();
+$('wd').oncancel = e => { if (writing) e.preventDefault(); };
+$('wd').onclose = () => { if (writing) $('wd').showModal(); }; // Esc під час запису вікно не ховає
+
 function writePictures() {
   if (!job2) return;
   const {frames, ms} = job2, [n1, n2] = frames.map(f => f.length);
@@ -478,29 +530,32 @@ function writePictures() {
     if (c[34] + c[46] > MAXF) throw Error(L('Схоже, тут інша прошивка: кадрів у памʼяті більше, ніж вміщує V0100. Нічого не стерто й не записано.', 'This looks like different firmware: more frames are stored than V0100 can hold. Nothing was erased or written.'));
     frames.flat().forEach((f, i) => all.set(encode(f.data), i * FRAME)); // спершу картинка 1, одразу за нею картинка 2
     c[33] = first; c[34] = n1; c[46] = n2; c[43] = ms & 255; c[44] = ms >> 8;
-    const bar = $('prog');
-    bar.value = 0; bar.hidden = false;
     let awake = null;
+    wrOpen(); wrStep(L('Готую запис…', 'Preparing…'), null);
     try { awake = await navigator.wakeLock.request('screen'); } catch {}
     try {
       await writeCfg(c);
-      $('msg').textContent = L('Стираю старі картинки, це може тривати кілька хвилин. Не відключай кабель.', 'Erasing the old pictures, this can take a few minutes. Keep the cable plugged in.');
+      wrStep(L('Крок 1 з 2. Стираю старі картинки. Це може тривати кілька хвилин, програма не зависла.', 'Step 1 of 2. Erasing the old pictures. This can take a few minutes, the app is not frozen.'), null);
       store.set('th80-torn', '1');
       await ex(0x23); await ex(1);
       const t0 = performance.now();
+      wrStep(L('Крок 2 з 2. Записую…', 'Step 2 of 2. Writing…'), 0);
       for (let o = 0, k = 1; o < all.length; o += CHUNK, k++) {
         await ex(0x21, all.subarray(o, o + CHUNK), o);
         if (k % 200 === 0) {
           const done = o + CHUNK, left = Math.ceil((performance.now() - t0) / done * (all.length - done) / 1000);
-          bar.value = done / all.length;
-          $('msg').textContent = L(`Записую, лишилось приблизно ${left > 90 ? Math.ceil(left / 60) + ' хв' : left + ' с'}. Не відключай кабель.`, `Writing, about ${left > 90 ? Math.ceil(left / 60) + ' min' : left + ' s'} left. Keep the cable plugged in.`);
+          wrStep(left > 90 ? L(`Крок 2 з 2. Записую, ще приблизно ${Math.ceil(left / 60)} хв`, `Step 2 of 2. Writing, about ${Math.ceil(left / 60)} min left`) : L(`Крок 2 з 2. Записую, ще приблизно ${left} с`, `Step 2 of 2. Writing, about ${left} s left`), Math.min(1, done / all.length));
         }
       }
       await ex(2);
       store.set('th80-torn', '');
-    } finally { bar.hidden = true; if (awake) awake.release().catch(() => {}); }
-    cfg = await readCfg(); show();
-    say(L('Записано. Натисни «Синхронізувати час» і перевір цифри годинника.', 'Done. Press Sync time and check the clock digits.'), 'ok');
+      cfg = await readCfg(); show();
+    } catch (e) {
+      wrDone(false, e.message + ' ' + L('Картинки можуть бути неповні. Перевір кабель і запиши їх ще раз.', 'The pictures may be incomplete. Check the cable and write them again.'));
+      throw e;
+    } finally { if (awake) awake.release().catch(() => {}); }
+    say(L('Картинки записано.', 'Pictures written.'), 'ok');
+    wrDone(true, L('Кабель уже можна відʼєднувати. Але спершу натисни «Синхронізувати час» і глянь, чи всі цифри годинника на місці.', 'You can unplug the cable now. Before that, press Sync time and check that all clock digits are there.'));
   });
 }
 function draw(t) {
