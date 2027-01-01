@@ -1,5 +1,7 @@
 # TH80 Pro V2 Control
 
+![EPOMAKER TH80 Pro V2 with the clock, a campfire GIF and a mountain GIF on its screen](docs/img/keyboard.jpg)
+
 Clock, GIFs and lighting for the **EPOMAKER TH80 Pro V2** from your browser. No Windows needed, nothing to install.
 
 **[Open the panel](https://rostikarts.github.io/th80-pro-v2-panel/)** (Chrome or Edge on a computer)

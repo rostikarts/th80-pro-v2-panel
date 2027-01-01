@@ -1,5 +1,7 @@
 # Керування TH80 Pro V2
 
+![EPOMAKER TH80 Pro V2: на екрані годинник, гіфка з вогнищем і гіфка з горами](docs/img/keyboard.jpg)
+
 Годинник, гіфки та підсвітка **EPOMAKER TH80 Pro V2** прямо з браузера. Без Windows і без встановлення.
 
 **[Відкрити панель](https://rostikarts.github.io/th80-pro-v2-panel/)** (Chrome або Edge на компʼютері)
