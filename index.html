@@ -241,7 +241,7 @@ function desc(d) {
 }
 function report() {
   const first = store.get('th80-first');
-  $('rep').textContent = [L('Сторінка: публічна версія 3', 'Page: public version 3'), navigator.userAgent, ...seen.map(desc), cfg && L('Налаштування: ', 'Settings: ') + [...cfg].map(b => hx(b)).join(' '),
+  $('rep').textContent = [L('Сторінка: публічна версія 4', 'Page: public version 4'), navigator.userAgent, ...seen.map(desc), cfg && L('Налаштування: ', 'Settings: ') + [...cfg].map(b => hx(b)).join(' '),
     first && L('Перший знімок: ', 'First snapshot: ') + first, ...log.slice(-30)].filter(Boolean).join('\n');
 }
 async function job(text, fn) {
@@ -518,6 +518,17 @@ requestAnimationFrame(draw);
 addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
 
 setLight({ef: 6, br: 5, sp: 2, co: '#ffe6c8'}); replan(); report();
+
+// Встановлена програма відкривається компактним вікном. Звичайної вкладки це не стосується.
+if (matchMedia('(display-mode: standalone)').matches) requestAnimationFrame(() => {
+  const main = document.querySelector('main');
+  main.style.minHeight = '0';
+  const w = 1060, h = Math.ceil(main.getBoundingClientRect().height) + 24 + (outerHeight - innerHeight);
+  main.style.minHeight = '';
+  if (outerWidth <= w + 8 && outerHeight <= h + 8) return; // вже компактне, місце на екрані не чіпаємо
+  resizeTo(w, h);
+  moveTo((screen.availLeft || 0) + Math.max(0, (screen.availWidth - w) / 2), (screen.availTop || 0) + Math.max(0, (screen.availHeight - h) / 2));
+});
 if (!navigator.hid) say(L('Цей браузер не вміє працювати з USB-клавіатурою. Відкрий файл у Chrome або Edge.', 'This browser cannot talk to USB keyboards. Use Chrome or Edge on a computer.'), 'err');
 else {
   navigator.hid.addEventListener('disconnect', e => {
