@@ -1,4 +1,4 @@
-# TH80 Panel
+# TH80 PRO V2 Panel
 
 Set the clock, the screen pictures and the lighting of an **EPOMAKER TH80 Pro V2** from a browser. No Windows, no drivers, nothing to install.
 
