@@ -3,26 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Керування TH80 Pro V2</title>
-<meta name="description" content="Clock, drawings, GIFs, lighting and keys for the EPOMAKER TH80 Pro V2 from your browser. No Windows needed. Unofficial.">
+<title>Керування EPOMAKER TH80 Pro V2</title>
+<meta name="description" content="Clock, drawings, GIFs, lighting and keys for the EPOMAKER TH80 Pro V2 from your browser, on macOS and Windows. Unofficial.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta property="og:title" content="TH80 Pro V2 Control">
-<meta property="og:description" content="Screen, lighting and keys from your browser. No Windows needed. Unofficial project.">
+<meta property="og:title" content="EPOMAKER TH80 Pro V2 Control">
+<meta property="og:description" content="Screen, lighting and keys from your browser, on macOS and Windows. Unofficial project.">
 <!-- Протокол: th80-studio (Clouddios, MIT), звірено з th80-bar (MIT), th80screen-control і кодом прошивки V0100. -->
 <style>
 :root{--bg:#eceae4;--card:#faf9f6;--ink:#22252a;--mut:#656a72;--line:#d5d2c9;--acc:#b23c17;--accink:#fff;--two:#3f6f8f;--ok:#2c7a4b;--warnbg:#fbe9dd;--warnink:#7a2c10;--screen:#0b0d10}
 @media(prefers-color-scheme:dark){:root{--bg:#17191c;--card:#212429;--ink:#eceae4;--mut:#a0a5ad;--line:#3a3e46;--acc:#ef7a4d;--accink:#1b1008;--two:#7fb2d3;--ok:#6cc48e;--warnbg:#3a241a;--warnink:#ffc9b0}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{min-height:100vh;max-width:1060px;margin:0 auto;padding:12px 16px;display:grid;gap:10px;align-content:center;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"head head" "pics clock" "pics light" "foot foot"}
-header{grid-area:head;display:flex;align-items:center;gap:8px}
-header>div{flex:1;min-width:0}
-h1{font-size:18px;margin:0;letter-spacing:-.01em}
+main{min-height:100vh;max-width:1060px;margin:0 auto;padding:12px 16px;display:grid;gap:10px;align-content:start;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"head head" "pics clock" "pics light" "foot foot"}
+header{grid-area:head;position:sticky;top:0;z-index:2;background:var(--bg);padding:2px 0 4px;display:grid;gap:8px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:18px;margin:0 10px 0 0;letter-spacing:-.01em}
+#state{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;min-height:20px}
+#iDev::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--mut)}
+#iDev.on::before{background:var(--ok)}
 h2{font-size:15px;margin:0 0 8px}
 .mut{color:var(--mut);font-size:13px}
-.tag{margin-bottom:4px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 #pics{grid-area:pics;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
 #pics h2{margin:0}
@@ -82,8 +84,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--
 .seg{display:flex;flex-wrap:wrap;gap:4px}
 .seg button{padding:5px 11px}
 button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
-#tabs{flex:none;margin-right:10px}
-#tabs button{font-size:14px;padding:7px 14px}
+#tabs{display:flex;gap:3px;padding:3px;border-radius:11px;background:var(--line);margin-right:auto}
+#tabs button{border-color:transparent;padding:6px 16px;color:var(--ink)}
+#tabs button:hover:not(:disabled){background:color-mix(in srgb,var(--card) 45%,transparent)}
+#tabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 2px #0003}
 #edT{outline:none}
 #keys{grid-area:keys;display:none;gap:10px}
 main.onkeys{grid-template-areas:"head head" "keys keys" "foot foot"}
@@ -93,6 +97,9 @@ main.onkeys>#keys{display:grid}
 #board{position:relative;aspect-ratio:16.2/6.2;container-type:inline-size;background:var(--screen);border:8px solid var(--screen);border-radius:12px}
 .key{position:absolute;height:16.13%;padding:0;border:2px solid var(--screen);border-radius:7px;background:#e9e6df;color:#22252a;font-size:13px;line-height:1.05;white-space:normal;overflow:hidden;background-clip:padding-box}
 .key.long{font-size:10.5px;letter-spacing:-.02em}
+#kActs .mut{font-size:12px;margin-left:3px}
+#kActs [aria-pressed=true] .mut{color:inherit}
+#kMods button{padding:6px 2px}
 .key.diff{background:#ffb37e;background-clip:padding-box}
 .key[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--screen);background-clip:padding-box}
 .key:focus-visible{outline-offset:-3px}
@@ -119,17 +126,20 @@ main.onkeys>#keys{display:grid}
 [hidden]{display:none!important}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 @media(max-width:960px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "pics" "clock" "light" "foot"}main.onkeys{grid-template-areas:"head" "keys" "foot"}.ktop,.edm{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}header{flex-wrap:wrap}header>div{flex-basis:100%}}
+@media(max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}h1{flex-basis:100%}}
 </style>
 </head>
 <body>
 <main id="main">
 <header>
-  <div><h1 data-en="TH80 Pro V2 Control">Керування TH80 Pro V2</h1><div class="tag" data-en="Screen, lighting and keys from your browser. No Windows needed.">Екран, підсвітка та кнопки прямо з браузера. Без Windows.</div><div class="mut" id="iDev" data-en="Plug the keyboard in with its cable, mode switch in the middle">Підключи клавіатуру кабелем, перемикач посередині</div><div id="msg" role="status" aria-live="polite"></div></div>
-  <div class="seg" id="tabs"><button id="t0" aria-pressed="true" data-en="Screen and light">Екран і світло</button><button id="t1" aria-pressed="false" data-en="Keys">Кнопки</button></div>
-  <button id="lang" aria-label="Language"></button>
-  <button id="diag" data-en="Diagnostics">Діагностика</button>
-  <button class="pri" id="connect" data-en="Connect">Підключити</button>
+  <div class="bar">
+    <h1 data-en="EPOMAKER TH80 Pro V2 Control">Керування EPOMAKER TH80 Pro V2</h1>
+    <div id="tabs" role="tablist" aria-label="Розділи" data-en-label="Sections"><button id="t0" role="tab" aria-selected="true" data-en="Screen and light">Екран і світло</button><button id="t1" role="tab" aria-selected="false" aria-controls="keys" data-en="Keys">Кнопки</button></div>
+    <select id="lang" aria-label="Мова / Language"><option value="uk" lang="uk">Українська</option><option value="en" lang="en">English</option></select>
+    <button id="diag" data-en="Diagnostics">Діагностика</button>
+    <button class="pri" id="connect" data-en="Connect">Підключити</button>
+  </div>
+  <div id="state"><span class="mut" id="iDev" data-en="Plug the keyboard in with its cable, mode switch in the middle">Підключи клавіатуру кабелем, перемикач посередині</span><span id="msg" role="status" aria-live="polite"></span></div>
 </header>
 
 <section id="pics">
@@ -164,7 +174,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
   <div class="row"><button class="w pri" id="apply" data-en="Apply">Застосувати</button><button class="w" id="undo" data-en="Undo">Повернути, як було</button></div>
 </section>
 
-<section id="keys">
+<section id="keys" role="tabpanel" aria-labelledby="t1">
   <div class="row" style="justify-content:space-between"><div class="row"><h2 style="margin:0 6px 0 0" data-en="Keys">Кнопки</h2><div class="seg" id="kLayers"></div><span class="mut" id="kMode"></span></div><button id="kAll"></button></div>
   <div class="ktop"><div id="board"></div>
     <div class="side"><div id="kSel"></div><div class="mut" id="kNow"></div>
@@ -213,21 +223,24 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} }
 };
-const hash = location.hash.slice(1);
-const lang = ['uk', 'en'].includes(hash) ? hash : store.get('th80-lang') || (/^uk/i.test(navigator.language) ? 'uk' : 'en');
+// Адреса: #keys, #screen, а для посилань іншою мовою #en або #en/keys
+const parts = location.hash.slice(1).split('/');
+const lang = parts.find(p => p === 'uk' || p === 'en') || store.get('th80-lang') || (/^uk/i.test(navigator.language) ? 'uk' : 'en');
 const L = (uk, en) => lang === 'uk' ? uk : en;
 document.documentElement.lang = lang;
 if (lang === 'en') {
-  document.title = 'TH80 Pro V2 Control';
+  document.title = 'EPOMAKER TH80 Pro V2 Control';
   $('more').href = 'https://github.com/rostikarts/th80-pro-v2-panel#readme';
   document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
   document.querySelectorAll('[data-en-label]').forEach(e => e.setAttribute('aria-label', e.dataset.enLabel));
 }
-$('lang').textContent = L('English', 'Українська');
-$('lang').onclick = () => {
-  if (busy) return;
-  const next = L('en', 'uk');
-  store.set('th80-lang', next); location.hash = next; location.reload();
+$('lang').value = lang;
+$('lang').onchange = () => {
+  const next = $('lang').value;
+  // сторінка перезавантажиться, а вибрані картинки живуть лише в ній
+  if (busy || slots.some(Boolean) && !confirm(L('Після зміни мови вибрані картинки й малюнки доведеться додати знову. Змінити?', 'Changing the language clears the pictures and drawings you have added. Change it?'))) { $('lang').value = lang; return; }
+  store.set('th80-lang', next);
+  history.replaceState(null, '', '#' + (tab ? 'keys' : 'screen')); location.reload();
 };
 let dev = null, cfg = null, busy = false, pending = null, lightBefore = null, lastDraw = 0, log = [], seen = [];
 const slots = [null, null];      // {name, file, src:[ImageData], ends:[мс], total}
@@ -306,10 +319,11 @@ function ui() {
   if (on) { $('v1').disabled = !cfg[34]; $('v2').disabled = !cfg[46]; $('undo').disabled = !lightBefore; }
   $('upload').disabled = !(on && job2);
   $('connect').disabled = $('any').disabled = busy || noHid;
-  for (const i of ['b0', 'b1', 'd0', 'd1', 'x0', 'x1', 'fit', 't0', 't1']) $(i).disabled = busy;
+  for (const i of ['b0', 'b1', 'd0', 'd1', 'x0', 'x1', 'fit', 't0', 't1', 'lang']) $(i).disabled = busy;
   const need = [!(dev && cfg) && L('підключи клавіатуру', 'connect the keyboard'), !job2 && L('вибери картинку', 'choose a picture')].filter(Boolean);
   $('need').textContent = busy || !need.length ? '' : L('Щоб записати: ', 'Before writing: ') + need.join(', ') + '.';
   $('connect').textContent = dev ? L('Перечитати', 'Read again') : L('Підключити', 'Connect');
+  $('connect').classList.toggle('pri', !dev); $('iDev').classList.toggle('on', !!(dev && cfg));
   keysUi();
 }
 function outs() { for (const i of ['br', 'sp', 'sa']) $(i + 'O').textContent = $(i).value; }
@@ -326,7 +340,7 @@ function desc(d) {
 }
 function report() {
   const first = store.get('th80-first');
-  $('rep').textContent = [L('Сторінка: публічна версія 6', 'Page: public version 6'), navigator.userAgent, ...seen.map(desc), cfg && L('Налаштування: ', 'Settings: ') + [...cfg].map(b => hx(b)).join(' '),
+  $('rep').textContent = [L('Сторінка: публічна версія 7', 'Page: public version 7'), navigator.userAgent, ...seen.map(desc), cfg && L('Налаштування: ', 'Settings: ') + [...cfg].map(b => hx(b)).join(' '),
     first && L('Перший знімок: ', 'First snapshot: ') + first, store.get('th80-keys-first') && L('Кнопки спочатку: ', 'Keys at first: ') + store.get('th80-keys-first'), ...log.slice(-30)].filter(Boolean).join('\n');
 }
 async function job(text, fn) {
@@ -380,7 +394,7 @@ $('diag').onclick = () => $('dlg').showModal();
 $('close').onclick = () => $('dlg').close();
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('rep').textContent); $('copy').textContent = L('Скопійовано', 'Copied'); }
-  catch { getSelection().selectAllChildren($('rep')); $('copy').textContent = L('Виділено, натисни ⌘C', 'Selected, press ⌘C'); }
+  catch { getSelection().selectAllChildren($('rep')); $('copy').textContent = (/Mac/.test(navigator.platform) ? L('Виділено, натисни ⌘C', 'Selected, press ⌘C') : L('Виділено, натисни Ctrl+C', 'Selected, press Ctrl+C')); }
   setTimeout(() => { $('copy').textContent = L('Скопіювати звіт', 'Copy report'); }, 2500);
 };
 $('sync').onclick = $('v0').onclick = () => job(L('Записую час…', 'Writing the time…'), sync); // годинник завжди вмикаємо вже з точним часом
@@ -663,6 +677,11 @@ function chordOf(code) {
   if ([0x68, 0x70, 0x78].includes(h)) return {m: 6 | (h & 0x10 ? 1 : 0) | (h & 8), k: key};
   return null;
 }
+// Прочитати макроси клавіатура не дає. Тому їхній зміст дублюємо в розкладку: шар 3, рядок 6, де кнопок немає.
+// Звідти його видно з будь-якого компʼютера. Клітинка: модифікатори << 8 | кнопка, 0 порожньо.
+const NOTE = 96;
+const packNote = q => q ? q.m << 8 | q.k : 0;
+const readNote = v => v >> 8 < 16 && basic(v & 255) ? {m: v >> 8, k: v & 255} : null;
 function macroBytes(list) {
   const out = [];
   for (const q of list) {
@@ -680,6 +699,7 @@ function macroBytes(list) {
 // Дії: [код, коротко на кнопці, українською, англійською]
 const rng = (from, names) => names.map((n, i) => [from + i, n, n, n]);
 const GROUPS = [
+  [L('Готові комбінації', 'Ready shortcuts'), null],
   [L('Літери й цифри', 'Letters and digits'), [...rng(0x04, [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']), ...rng(0x1E, [...'1234567890'])]],
   [L('Знаки', 'Symbols'), [[0x28, '⏎', 'Enter', 'Enter'], [0x29, 'Esc', 'Esc', 'Esc'], [0x2A, '⌫', 'Backspace', 'Backspace'], [0x2B, '⇥', 'Tab', 'Tab'], [0x2C, '␣', 'Пробіл', 'Space'],
     [0x39, '⇪', 'Caps Lock', 'Caps Lock'], ...rng(0x2D, [...'-=[]\\']), ...rng(0x33, [...';\'`,./'])]],
@@ -690,8 +710,8 @@ const GROUPS = [
   [L('Музика й звук', 'Media'), [[0xAE, '⏯\uFE0E', 'Грати / пауза', 'Play / pause'], [0xAC, '⏮\uFE0E', 'Попередній трек', 'Previous track'], [0xAB, '⏭\uFE0E', 'Наступний трек', 'Next track'], [0xAD, '⏹\uFE0E', 'Стоп', 'Stop'],
     [0xA8, L('без звуку', 'mute'), 'Вимкнути звук', 'Mute'], [0xAA, L('звук −', 'vol −'), 'Тихіше', 'Volume down'], [0xA9, L('звук +', 'vol +'), 'Гучніше', 'Volume up'],
     [0x5F85, L('екр. −', 'dim'), 'Монітор темніше', 'Display dimmer'], [0x5F86, L('екр. +', 'bright'), 'Монітор яскравіше', 'Display brighter'], [0xB2, L('кальк.', 'calc'), 'Калькулятор', 'Calculator']]],
-  [L('Модифікатори', 'Modifiers'), [[0xE0, 'Ctrl', 'Control', 'Control'], [0xE1, '⇧', 'Shift', 'Shift'], [0xE2, '⌥', 'Option / Alt', 'Option / Alt'], [0xE3, '⌘', 'Command / Win', 'Command / Win'],
-    [0xE4, 'Ctrl', 'Правий Control', 'Right Control'], [0xE5, '⇧', 'Правий Shift', 'Right Shift'], [0xE6, '⌥', 'Правий Option / Alt', 'Right Option / Alt'], [0xE7, '⌘', 'Правий Command / Win', 'Right Command / Win']]],
+  [L('Модифікатори', 'Modifiers'), [[0xE0, 'Ctrl', 'Control', 'Control'], [0xE1, '⇧', 'Shift', 'Shift'], [0xE2, '⌥', 'Option', 'Option'], [0xE3, '⌘', 'Command', 'Command'],
+    [0xE4, 'Ctrl', 'Правий Control', 'Right Control'], [0xE5, '⇧', 'Правий Shift', 'Right Shift'], [0xE6, '⌥', 'Правий Option', 'Right Option'], [0xE7, '⌘', 'Правий Command', 'Right Command']]],
   [L('Миша', 'Mouse'), [[0xF4, L('клік', 'click'), 'Клік', 'Click'], [0xF5, L('правий клік', 'right click'), 'Правий клік', 'Right click'], [0xF6, L('серед. клік', 'mid click'), 'Середній клік', 'Middle click'],
     [0xF9, L('прокр. ↑', 'scroll ↑'), 'Прокрутка вгору', 'Scroll up'], [0xFA, L('прокр. ↓', 'scroll ↓'), 'Прокрутка вниз', 'Scroll down']]],
   [L('Клавіатура', 'Keyboard'), [[0x5CC2, L('світло', 'light'), 'Підсвітка: увімкнути / вимкнути', 'Lighting on / off'], [0x5CC3, L('ефект', 'effect'), 'Наступний ефект', 'Next effect'], [0x5CC4, L('ефект ←', 'effect ←'), 'Попередній ефект', 'Previous effect'],
@@ -704,12 +724,29 @@ const SHOWN = [[0x5CC5, L('відтінок', 'hue'), 'Інший відтіно
   [0x5C00, L('скидання', 'reset'), 'Скидання клавіатури', 'Keyboard reset'], [0x5F80, '2.4G', 'Приймач 2.4 ГГц', '2.4 GHz receiver'], [0x5F81, 'BT 1', 'Bluetooth 1', 'Bluetooth 1'], [0x5F82, 'BT 2', 'Bluetooth 2', 'Bluetooth 2'], [0x5F83, 'BT 3', 'Bluetooth 3', 'Bluetooth 3'],
   [0x5F84, L('блок Win', 'Win lock'), 'Блокування кнопки Win', 'Win key lock'], [0x5F87, 'Win', 'Режим Windows', 'Windows mode'], [0x5F88, 'Mac', 'Режим Mac', 'Mac mode'], [0x5F8A, L('затримка', 'delay'), 'Затримка опитування', 'Scan delay'],
   [0x87, 'Intl 1', 'Intl 1', 'Intl 1'], [0x64, 'ISO \\', 'ISO \\', 'ISO \\'], [0x65, 'Menu', 'Menu', 'Menu']];
-const ACT = new Map([...GROUPS.flatMap(g => g[1]), ...SHOWN].map(a => [a[0], a]));
-const MODS = [[1, '⌃', 'Control'], [4, '⌥', 'Option / Alt'], [2, '⇧', 'Shift'], [8, '⌘', 'Command / Win']];
+const ACT = new Map([...GROUPS.flatMap(g => g[1] || []), ...SHOWN].map(a => [a[0], a]));
+// Назви залежать від режиму клавіатури: [біт, коротко, повністю]
+const MODS_MAC = [[1, '⌃', 'Control'], [4, '⌥', 'Option'], [2, '⇧', 'Shift'], [8, '⌘', 'Command']];
+const MODS_WIN = [[8, 'Win', 'Win'], [1, 'Ctrl', 'Ctrl'], [4, 'Alt', 'Alt'], [2, 'Shift', 'Shift']];
+const modList = () => isMac() ? MODS_MAC : MODS_WIN;
+const modText = m => modList().filter(([b]) => m & b).map(x => x[1]).join(isMac() ? '' : '+\u200B');
+const act = code => { // дія з назвою для поточної системи
+  const a = ACT.get(code);
+  if (!a || isMac() || code < 0xE0 || code > 0xE7) return a;
+  const n = ['Ctrl', 'Shift', 'Alt', 'Win'][code & 3];
+  return [code, n, code > 0xE3 ? 'Правий ' + n : n, code > 0xE3 ? 'Right ' + n : n];
+};
+// Готові комбінації: [модифікатори, кнопка, українською, англійською]
+const READY_MAC = [[8, 0x06, 'Копіювати', 'Copy'], [8, 0x19, 'Вставити', 'Paste'], [8, 0x1B, 'Вирізати', 'Cut'], [8, 0x1D, 'Скасувати', 'Undo'], [10, 0x1D, 'Повторити', 'Redo'], [8, 0x09, 'Знайти', 'Find'],
+  [10, 0x21, 'Знімок ділянки', 'Screenshot of an area'], [10, 0x22, 'Знімки й запис екрана', 'Screenshot and recording'], [8, 0x2C, 'Spotlight', 'Spotlight'], [9, 0x2C, 'Емодзі', 'Emoji'],
+  [8, 0x2B, 'Інша програма', 'Switch app'], [8, 0x1A, 'Закрити вікно', 'Close window'], [9, 0x14, 'Заблокувати', 'Lock']];
+const READY_WIN = [[1, 0x06, 'Копіювати', 'Copy'], [1, 0x19, 'Вставити', 'Paste'], [1, 0x1B, 'Вирізати', 'Cut'], [1, 0x1D, 'Скасувати', 'Undo'], [1, 0x1C, 'Повторити', 'Redo'], [1, 0x09, 'Знайти', 'Find'],
+  [10, 0x16, 'Знімок ділянки', 'Screenshot of an area'], [8, 0x19, 'Журнал буфера', 'Clipboard history'], [8, 0x16, 'Пошук', 'Search'], [8, 0x37, 'Емодзі', 'Emoji'], [4, 0x2B, 'Інше вікно', 'Switch window'],
+  [4, 0x3D, 'Закрити вікно', 'Close window'], [8, 0x07, 'Робочий стіл', 'Show desktop'], [8, 0x08, 'Провідник', 'File Explorer'], [3, 0x29, 'Диспетчер завдань', 'Task Manager'], [8, 0x0F, 'Заблокувати', 'Lock']];
 const basic = c => c >= 4 && c <= 0x73; // до цього можна додати ⌘, ⇧ тощо
-const chordText = (q, full) => MODS.filter(([b]) => q.m & b).map(m => m[1]).join('') + (ACT.get(q.k) || [0, '?', '?', '?'])[full ? L(2, 3) : 1];
+const chordText = (q, full) => modText(q.m) + (q.m && !isMac() ? '+\u200B' : '') + (act(q.k) || [0, '?', '?', '?'])[full ? L(2, 3) : 1];
 function nameOf(code, full) { // code: те, що кнопка справді робить
-  const a = ACT.get(code), q = chordOf(code);
+  const a = act(code), q = chordOf(code);
   if (a) return a[full ? L(2, 3) : 1];
   if (q) return chordText(q, full);
   if (code >= MACRO && code < MACRO + NMAC) return full ? L(`Макрос ${code - MACRO + 1}, вміст невідомий`, `Macro ${code - MACRO + 1}, contents unknown`) : 'M' + (code - MACRO + 1);
@@ -750,8 +787,10 @@ async function readKeys() {
   }
   if (!store.get('th80-keys-first')) store.set('th80-keys-first', out.slice(0, 2).map(m => m.map(c => hx(c, 4)).join('')).join(' '));
   maps = out;
+  const notes = out[3].slice(NOTE, NOTE + NMAC).map(readNote);
+  if (notes.some(Boolean)) macros = notes;
 }
-async function setKey(l, k, code) {
+async function setKey(l, k, code) { // k: {r, c, i}
   await vx([5, l, k.r, k.c, code >> 8, code & 255], 6);
   const b = await readMem((l * 128 + k.i) * 2, 2), got = b[0] << 8 | b[1];
   maps[l][k.i] = got;
@@ -765,19 +804,21 @@ async function writeMacros(list) {
   await vx([0x0F, 1, 0xFF, 1, 0xFF], 5); // початок
   for (let p = 0; p < raw.length; p += 28) await vx([0x0F, p >> 8, p & 255, 28, ...raw.subarray(p, p + 28)], 32);
   await vx([0x0F, 1, 0xFF, 1, 0], 5);    // збереження
-  macros = list; store.set('th80-macros', JSON.stringify(list)); store.set('th80-macros-bad', '');
+  macros = list; store.set('th80-macros', JSON.stringify(list));
+  for (let n = 0; n < NMAC; n++) if (maps[3][NOTE + n] !== packNote(list[n])) await setKey(3, {r: 6, c: n, i: NOTE + n}, packNote(list[n]));
+  store.set('th80-macros-bad', '');
 }
 try {
   const m = JSON.parse(store.get('th80-macros'));
   if (Array.isArray(m) && m.length === NMAC && m.every(q => q === null || (Number.isInteger(q.m) && q.m >= 0 && q.m < 16 && basic(q.k)))) macros = m;
 } catch {}
+const takenBy = (l, k) => new Set(maps.flatMap((t, tl) => t.filter((c, i) => c >= MACRO && c < MACRO + NMAC && !(k && tl === l && i === k.i)).map(c => c - MACRO)));
 // Повертає код макросу для комбінації. Вже записану використовує ще раз.
 async function macroFor(m, key, l, k) {
-  const bad = store.get('th80-macros-bad') === '1', list = macros ? macros.slice() : Array(NMAC).fill(null);
-  const busySlots = new Set(maps.flatMap((t, tl) => t.filter((c, i) => c >= MACRO && c < MACRO + NMAC && !(tl === l && i === k.i)).map(c => c - MACRO)));
+  const bad = store.get('th80-macros-bad') === '1', list = macros ? macros.slice() : Array(NMAC).fill(null), busySlots = takenBy(l, k);
   let n = list.findIndex(q => q && q.m === m && q.k === key);
   if (n >= 0 && !bad) return MACRO + n;
-  if (!macros && !confirm(L('Цю комбінацію треба зберегти в памʼяті макросів клавіатури. Якщо ти колись записував туди макроси через VIA, вони зникнуть. Продовжити?', 'This shortcut goes into the keyboard macro memory. Any macros you once recorded in VIA will be replaced. Continue?'))) return null;
+  if ((!macros || [...busySlots].some(i => !list[i])) && !confirm(L('Цю комбінацію треба зберегти в памʼяті макросів клавіатури. Якщо ти колись записував туди макроси через VIA, вони зникнуть. Продовжити?', 'This shortcut goes into the keyboard macro memory. Any macros you once recorded in VIA will be replaced. Continue?'))) return null;
   if (n < 0) n = list.findIndex((_, i) => !busySlots.has(i));
   if (n < 0) throw Error(L('Усі 16 місць для таких комбінацій зайняті. Поверни якусь кнопку на заводську.', 'All 16 places for such shortcuts are taken. Restore one of the keys first.'));
   list.forEach((_, i) => { if (!busySlots.has(i)) list[i] = null; }); // що ніде не стоїть, те не тримаємо
@@ -797,39 +838,45 @@ for (const k of KEYS) {
   $('board').append(k.el);
 }
 GROUPS.forEach(([n], i) => $('kGroups').append(btn(n, '', () => { grp = i; keysUi(); })));
-MODS.forEach(([b, s, n]) => { const e = btn(s, 'mod', () => { mods ^= b; keysUi(); }); e.title = n; e.setAttribute('aria-label', n); $('kMods').append(e); });
 [L('Звичайні', 'Normal'), L('Разом з Fn', 'With Fn held')].forEach((n, i) => $('kLayers').append(btn(n, '', () => { layer = i; want = null; mods = 0; keysUi(); })));
 const press = (e, on) => e.setAttribute('aria-pressed', String(!!on));
 // У режимі Mac на шарі Fn прошивка перетворює звук і музику на F1-F12, і обійти це не можна.
 const possible = (c, l, k) => codeFor(c, l, k, isMac()) !== null || basic(c);
-let drawnGrp = -1;
+let drawnGrp = '', drawnOs = null;
 function keysUi() {
   const mac = isMac(), on = !!(maps && cfg && !busy);
   for (const k of KEYS) {
     const c = real(codeNow(k), layer, k, mac), t = nameOf(c);
     k.el.textContent = t; k.el.className = 'key' + (t.length > 3 ? ' long' : '') + (changed(k, layer) ? ' diff' : '');
-    k.el.setAttribute('aria-label', `${keyName(k)}: ${nameOf(c, true)}`); press(k.el, sel === k);
+    k.el.setAttribute('aria-label', `${keyName(k)}: ${nameOf(c, true)}`); press(k.el, sel === k); k.el.tabIndex = k === (sel || KEYS[0]) ? 0 : -1;
   }
   [...$('kLayers').children].forEach((b, i) => press(b, i === layer));
   [...$('kGroups').children].forEach((b, i) => press(b, i === grp));
-  if (drawnGrp !== grp) {
-    drawnGrp = grp;
-    $('kActs').replaceChildren(...GROUPS[grp][1].map(a => { const b = btn(a[L(2, 3)], '', () => { want = a[0]; if (!basic(want)) mods = 0; keysUi(); }); b.code = a[0]; return b; }));
+  if (drawnOs !== mac) $('kMods').replaceChildren(...modList().map(([b, t, n]) => { const e = btn(t, 'mod', () => { mods ^= b; keysUi(); }); e.bit = b; e.title = n; e.setAttribute('aria-label', n); return e; }));
+  if (drawnGrp !== grp || drawnOs !== mac) {
+    drawnGrp = grp; drawnOs = mac;
+    const acts = GROUPS[grp][1];
+    $('kActs').replaceChildren(...acts ? acts.map(a => { const b = btn(act(a[0])[L(2, 3)], '', () => { want = a[0]; if (!basic(want)) mods = 0; keysUi(); }); b.code = a[0]; return b; })
+      : (mac ? READY_MAC : READY_WIN).map(r => { const b = btn(r[L(2, 3)] + ' ', '', () => { want = r[1]; mods = r[0]; keysUi(); }), i = document.createElement('span'); i.className = 'mut'; i.textContent = chordText({m: r[0], k: r[1]}); b.append(i); b.code = r[1]; b.m = r[0]; return b; }));
   }
-  for (const b of $('kActs').children) { press(b, want === b.code); b.disabled = !sel || !possible(b.code, layer, sel); }
+  for (const b of $('kActs').children) { press(b, want === b.code && (b.m === undefined || b.m === mods)); b.disabled = !sel || b.m === undefined && !possible(b.code, layer, sel); }
   const modOk = sel && (want === null || basic(want));
-  [...$('kMods').children].forEach((b, i) => { press(b, mods & MODS[i][0]); b.disabled = !modOk; });
-  $('kMode').textContent = cfg ? (mac ? L('Клавіатура в режимі Mac', 'Keyboard is in Mac mode') : L('Клавіатура в режимі Windows', 'Keyboard is in Windows mode')) : '';
+  for (const b of $('kMods').children) { press(b, mods & b.bit); b.disabled = !modOk; }
+const pcMac = /Mac/.test(navigator.platform);
+  $('kMode').textContent = !cfg ? '' : (mac ? L('Клавіатура в режимі Mac', 'Keyboard is in Mac mode') : L('Клавіатура в режимі Windows', 'Keyboard is in Windows mode'))
+    + (mac === pcMac ? '' : mac ? L('. Для Windows натисни Fn+A і «Перечитати»', '. For Windows press Fn+A, then Read again') : L('. Для Mac натисни Fn+S і «Перечитати»', '. For a Mac press Fn+S, then Read again'));
   const nDiff = KEYS.reduce((n, k) => n + !!changed(k, 0) + !!changed(k, 1), 0);
   $('kAll').disabled = !on || !nDiff;
   $('kAll').textContent = L('Повернути всі заводські', 'Restore all defaults') + (nDiff ? ` (${nDiff})` : '');
   $('kSel').textContent = sel ? (layer ? 'Fn + ' : '') + keyName(sel) : L('Вибери кнопку', 'Pick a key');
   $('kNow').textContent = sel ? L('Зараз: ', 'Now: ') + nameOf(real(codeNow(sel), layer, sel, mac), true) : L('Натисни її на малюнку', 'Click it on the picture');
-  $('kNew').textContent = !sel ? '' : want === null ? (mods ? MODS.filter(([b]) => mods & b).map(m => m[1]).join('') + ' + …' : L('Вибери дію нижче', 'Pick an action below')) : mods ? chordText({m: mods, k: want}, true) : nameOf(want, true);
+  $('kNew').textContent = !sel ? '' : want === null ? (mods ? modText(mods) + ' + …' : L('Вибери дію нижче', 'Pick an action below')) : mods ? chordText({m: mods, k: want}, true) : nameOf(want, true);
   $('kSave').disabled = !on || !sel || want === null;
   $('kBack').disabled = !on || !sel || !changed(sel, layer);
-  $('kHint').textContent = !cfg ? L('Щоб записати, підключи клавіатуру.', 'Connect the keyboard to write changes.') : layer && mac && grp === 4 ? L('У режимі Mac звук і музика з Fn не працюють, так влаштована прошивка. Постав їх на звичайний шар.', 'In Mac mode the firmware blocks media actions with Fn. Put them on the normal layer.') : '';
+  $('kHint').textContent = !cfg ? L('Щоб записати, підключи клавіатуру.', 'Connect the keyboard to write changes.') : layer && mac && grp === 5 ? L('У режимі Mac звук і музика з Fn не працюють, так влаштована прошивка. Постав їх на звичайний шар.', 'In Mac mode the firmware blocks media actions with Fn. Put them on the normal layer.')
+    : maps && sel && needMacro() ? L(`Ця комбінація займе одне з 16 місць у памʼяті клавіатури. Вільно: ${NMAC - takenBy().size}. Спрацьовує одним натисканням, без повтору.`, `This shortcut takes one of 16 places in the keyboard memory. Free: ${NMAC - takenBy().size}. It fires once per press, without repeating.`) : '';
 }
+const needMacro = () => want !== null && (mods ? direct(mods, want) : codeFor(want, layer, sel, isMac())) === null;
 const isFnKey = k => k.f[0] === FN;
 $('kSave').onclick = () => {
   const k = sel, l = layer, goal = want, m = mods;
@@ -855,11 +902,26 @@ $('kAll').onclick = () => {
   });
 };
 let tab = 0;
-function openTab(n) {
-  if (busy) return;
-  tab = n; $('main').classList.toggle('onkeys', n === 1); press($('t0'), n === 0); press($('t1'), n === 1);
+const tabAt = () => { const p = location.hash.slice(1).split('/'); return p.includes('keys') ? 1 : p.includes('screen') ? 0 : null; };
+function openTab(n, from) { // from: відкрито з адреси або кнопкою «Назад», нового запису в історії не треба
+  if (busy) { if (from) history.replaceState(null, '', tab ? '#keys' : '#screen'); return; }
+  if (!from && n !== tab) history.pushState(null, '', n ? '#keys' : '#screen');
+  tab = n; store.set('th80-tab', n); $('main').classList.toggle('onkeys', n === 1);
+  [$('t0'), $('t1')].forEach((t, i) => { t.setAttribute('aria-selected', String(i === n)); t.tabIndex = i === n ? 0 : -1; });
+  scrollTo(0, 0);
   if (n && dev && !maps) loadKeys(); else keysUi();
 }
+addEventListener('popstate', () => { if (!ed) openTab(tabAt() ?? 0, true); });
+$('tabs').onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); openTab(tab ^ 1); $('t' + tab).focus(); } };
+// Стрілки ходять по намальованій клавіатурі, а Tab перескакує її цілком.
+$('board').onkeydown = e => {
+  const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key], k = KEYS.find(q => q.el === e.target);
+  if (!d || !k) return;
+  e.preventDefault();
+  const mid = q => q.x + q.w / 2, next = KEYS.filter(q => d[0] ? q.y === k.y && (q.x - k.x) * d[0] > 0 : (q.y - k.y) * d[1] > 0)
+    .sort((a, b) => Math.abs(a.y - k.y) - Math.abs(b.y - k.y) || Math.abs(mid(a) - mid(k)) - Math.abs(mid(b) - mid(k)))[0];
+  if (next) { next.el.click(); next.el.focus(); }
+};
 const loadKeys = () => job(L('Читаю кнопки…', 'Reading the keys…'), async () => { await readKeys(); say(L('Кнопки прочитано.', 'Keys read.'), 'ok'); });
 $('t0').onclick = () => openTab(0); $('t1').onclick = () => openTab(1);
 
@@ -1119,13 +1181,15 @@ requestAnimationFrame(draw);
 addEventListener('beforeunload', e => { if (busy || ed && ed.dirty) e.preventDefault(); });
 
 setLight({ef: 6, br: 5, sp: 2, co: '#ffe6c8'}); replan(); report();
+openTab(tabAt() ?? (store.get('th80-tab') === '1' ? 1 : 0), true);
 
 // Встановлена програма відкривається компактним вікном. Звичайної вкладки це не стосується.
 if (matchMedia('(display-mode: standalone)').matches) requestAnimationFrame(() => {
   const main = document.querySelector('main');
   main.style.minHeight = '0';
-  const w = 1060, h = Math.ceil(main.getBoundingClientRect().height) + 24 + (outerHeight - innerHeight);
-  main.style.minHeight = '';
+  const tall = Math.max(...[false, true].map(k => { main.classList.toggle('onkeys', k); return main.getBoundingClientRect().height; })); // за вищою вкладкою
+  const w = 1060, h = Math.ceil(tall) + 24 + (outerHeight - innerHeight);
+  main.style.minHeight = ''; main.classList.toggle('onkeys', tab === 1);
   if (outerWidth <= w + 8 && outerHeight <= h + 8) return; // вже компактне, місце на екрані не чіпаємо
   resizeTo(w, h);
   moveTo((screen.availLeft || 0) + Math.max(0, (screen.availWidth - w) / 2), (screen.availTop || 0) + Math.max(0, (screen.availHeight - h) / 2));

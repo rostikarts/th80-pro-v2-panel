@@ -84,4 +84,6 @@ Layer 0 is the normal one, layer 1 is used while Fn (`0x5F10`) is held.
 
 **Macros** are zero-terminated and have no `0x01` prefix: `02 kk` presses a key, `03 kk` releases it. `01 kk` also only presses. To write, send offset 511 with a non-zero byte, then the data from offset 0 in chunks of 28, then offset 511 with a zero. Chunks are appended in order of arrival. Send 18 at most: with 19 the keyboard writes 532 bytes into a 512-byte slot.
 
+Since macros cannot be read back, this app keeps a copy of the shortcuts in the key map, layer 3, row 6, which has no physical keys. One cell per macro: modifiers (1 Ctrl, 2 Shift, 4 Alt, 8 Cmd/Win) in the high byte, the key in the low byte, 0 when empty.
+
 **Mac mode** changes codes on the fly. On the normal layer F1-F4 and F7-F12 become display brightness, Cmd+Tab, Cmd+E and media. With Fn the media codes `0xA8`-`0xB5` become F1-F12. The left Win and Alt keys swap, and the right Alt becomes Cmd.

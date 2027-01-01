@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "TH80 Pro V2 Control",
-  "short_name": "TH80 Control",
-  "description": "Clock, GIFs and lighting for the EPOMAKER TH80 Pro V2. Unofficial.",
+  "name": "EPOMAKER TH80 Pro V2 Control",
+  "short_name": "EPOMAKER TH80",
+  "description": "Screen, lighting and keys for the EPOMAKER TH80 Pro V2. Unofficial.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
