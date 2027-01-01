@@ -6,6 +6,8 @@ Clock, GIFs and lighting for the **EPOMAKER TH80 Pro V2** from your browser. No 
 
 **[Опис українською](README.uk.md)**
 
+![Main window: two pictures, clock and lighting](docs/img/main-en.png)
+
 The vendor's tool for the screen of this keyboard is Windows-only. This is a single HTML page that talks to the keyboard over USB through [WebHID](https://developer.mozilla.org/docs/Web/API/WebHID_API).
 
 ## What it does
@@ -40,6 +42,10 @@ ioreg -p IOUSB -l -w0 | grep -E '"(USB Product Name|bcdDevice)"'
 ### Install it as an app
 
 In Chrome open the menu (three dots), then **Cast, save, and share**, then **Install page as app**. It gets its own icon and window. It still needs Chrome on the computer and an internet connection to start.
+
+Writing can take a few minutes. A large window stays on top the whole time, and the cable must stay plugged in:
+
+![Write window: Do not unplug the keyboard, 26%](docs/img/writing-en.png)
 
 The page refuses to write if the product name is not TH80 Pro V2, if two such keyboards are connected, or if the keyboard holds more frames than V0100 can. It cannot read the firmware version, so check that yourself. If a write is interrupted, the page says so the next time you connect.
 
