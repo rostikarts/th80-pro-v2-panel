@@ -1,6 +1,8 @@
 # Керування EPOMAKER TH80 Pro V2
 
-[![Відкрити програму](https://img.shields.io/badge/Відкрити_програму-b23c17)](https://rostikarts.github.io/th80-pro-v2-panel/#uk)
+<h2 align="center"><a href="https://rostikarts.github.io/th80-pro-v2-panel/#uk">➜ Відкрити сторінку налаштування клавіатури</a></h2>
+<p align="center"><a href="https://rostikarts.github.io/th80-pro-v2-panel/#uk">rostikarts.github.io/th80-pro-v2-panel</a><br>Chrome або Edge на macOS чи Windows, клавіатура підключена USB-кабелем</p>
+
 ![macOS і Windows](https://img.shields.io/badge/macOS_%7C_Windows-22252a)
 ![Chrome і Edge](https://img.shields.io/badge/Chrome_%7C_Edge-22252a)
 [![Ліцензія: MIT](https://img.shields.io/badge/Ліцензія-MIT-2c7a4b)](LICENSE)

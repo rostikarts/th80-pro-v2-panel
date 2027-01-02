@@ -1,6 +1,8 @@
 # EPOMAKER TH80 Pro V2 Control
 
-[![Open the app](https://img.shields.io/badge/Open_the_app-b23c17)](https://rostikarts.github.io/th80-pro-v2-panel/#en)
+<h2 align="center"><a href="https://rostikarts.github.io/th80-pro-v2-panel/#en">➜ Open the keyboard settings page</a></h2>
+<p align="center"><a href="https://rostikarts.github.io/th80-pro-v2-panel/#en">rostikarts.github.io/th80-pro-v2-panel</a><br>Chrome or Edge on macOS or Windows, keyboard connected by USB cable</p>
+
 ![macOS and Windows](https://img.shields.io/badge/macOS_%7C_Windows-22252a)
 ![Chrome and Edge](https://img.shields.io/badge/Chrome_%7C_Edge-22252a)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2c7a4b)](LICENSE)
